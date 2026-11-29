@@ -275,6 +275,8 @@ APNs token为64位十六进制（Kit要求小写，服务端规范化大小写�
 | GET `/v1/issue-tasks/github/issues/{sourceId}/{number}/comments?cursor=...` | `{items:[{id,author,body,createdAt,updatedAt,url?,attachments:[{url}],selectable,placeholder?}],hasMore,nextCursor?}`；`placeholder`为`sensitive`、`unavailable`或`too_large` |
 | POST `/v1/issue-tasks/preview` | control；请求见下；返回`{text,textDigest,destinationVersion,sourceVersion?}` |
 | POST `/v1/issue-tasks` | control；同请求另加clientMsgId/textDigest；202 `{accepted,eventKey}` |
+| POST `/v1/issue-tasks`（v2） | control；增加`templateVersion:1`、`intent`、`comments:[{id,version}]`（仅 GitHub，≤10 条，按列表顺序），确认时另加`previewVersion`。只要带了这些字段而没有`templateVersion`就返回 400。终态：202、410 `receipt_expired`（旧格式也是）、409 `stale_request`（仅 v2）；其它 409、413 等都是非终态，保留待核对提交。需要 Bridge 打开 v2；Kit 只在 options 有`issueDispatchV2`时发送 v2 |
+| GET `/v1/issue-tasks/options`（v2 字段） | 增加`issueDispatchV2:{intents,templateVersion,claims,history}`、`sources[].generation`（十进制字符串，远程删除必需）、`github.viewerKey` |
 | POST `/v1/issue-tasks/github/sources` | control；请求体`{"repo":"owner/repo"}`；返回`{source:{sourceId,repo,generation},sourceGeneration}`；无来源管理能力的设备返回`github_source_management_required` |
 | DELETE `/v1/issue-tasks/github/sources/{sourceId}?generation=N` | control；返回`{removed,sourceGeneration}`；代次过期返回`source_changed` |
 

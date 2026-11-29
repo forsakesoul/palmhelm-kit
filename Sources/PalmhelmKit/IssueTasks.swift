@@ -26,10 +26,20 @@ public struct IssueTaskOptions: Decodable, Equatable, Sendable {
     public let templateLanguages: [String]?
     /// 会话推荐（#160 Bridge-C）：仅当请求带的 sourceId 与此相同时推荐才有效；缺失或不同即无推荐。
     public var recommendFor: String? = nil
+    /// 能力位（A2-plan2 §1）：缺失即旧 Bridge，只发旧格式。K2a 只解码，接线后生效。
+    public var issueDispatchV2: IssueTaskDispatchV2? = nil
+}
+
+/// options.issueDispatchV2：Bridge 支持的 v2 能力。claims、history 在 K2b 才使用。
+public struct IssueTaskDispatchV2: Decodable, Equatable, Sendable {
+    public let intents: [String]
+    public let templateVersion: Int
+    public let claims: Bool
+    public let history: Bool
 }
 
 /// 任务模板（Bridge 生成的固定外壳）的语言；只影响模板，不翻译 Issue 标题/正文/附言。
-public enum IssueTaskTemplateLanguage: String, Encodable, Sendable { case zh, en }
+public enum IssueTaskTemplateLanguage: String, Codable, Sendable { case zh, en }
 
 public struct IssueTaskGitHub: Decodable, Equatable, Sendable {
     public let available: Bool
@@ -44,12 +54,16 @@ public struct IssueTaskGitHub: Decodable, Equatable, Sendable {
     public var readV2Supported: Bool? = nil
     /// 只有管理方在 `discover=1` 时才会收到。
     public var discoveredRepos: [String]? = nil
+    /// 设备视角的 viewer 键（A1 裁决 1）：GitHub 草稿以 Bridge scope + viewerKey 为键；待核对提交只绑定 Bridge scope 与设备，不随账号变化。缺失则 GitHub 草稿门禁关闭。
+    public var viewerKey: String? = nil
     public var readV2: Bool { readV2Supported == true }
 }
 
 public struct IssueTaskSource: Decodable, Equatable, Hashable, Sendable {
     public let sourceId: String
     public let repo: String
+    /// 删除来源所需的代次（十进制字符串）；缺失或非法时远程移除必须禁用（Q7）。
+    public var generation: String? = nil
 }
 
 public struct IssueTaskTarget: Decodable, Equatable, Hashable, Sendable {
@@ -129,6 +143,10 @@ public struct IssueTaskPreview: Decodable, Equatable, Sendable {
     public let textDigest: String
     public let destinationVersion: String
     public let sourceVersion: String?
+    /// v2 预览响应（B2）：旧 Bridge 缺失即 nil。previewVersion 是确认时必须回传的 HMAC。
+    public var intent: String? = nil
+    public var templateVersion: Int? = nil
+    public var previewVersion: String? = nil
 }
 
 /// `POST /v1/issue-tasks` 的 202：只证明已入队（不是执行结果）。
@@ -138,7 +156,7 @@ public struct IssueTaskCreated: Decodable, Equatable, Sendable {
 }
 
 /// 请求里的来源。GitHub 只带 sourceId、number、version；手工只带标题、说明与可选参考链接。
-public enum IssueTaskSourceInput: Encodable, Equatable, Sendable {
+public enum IssueTaskSourceInput: Codable, Equatable, Sendable {
     case github(sourceId: String, number: Int, version: String)
     case manual(title: String, description: String, referenceUrl: String?)
 
@@ -159,10 +177,28 @@ public enum IssueTaskSourceInput: Encodable, Equatable, Sendable {
             try c.encodeIfPresent(referenceUrl, forKey: .referenceUrl)
         }
     }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        switch try c.decode(String.self, forKey: .kind) {
+        case "github":
+            self = .github(sourceId: try c.decode(String.self, forKey: .sourceId),
+                           number: try c.decode(Int.self, forKey: .number),
+                           version: try c.decode(String.self, forKey: .version))
+        case "manual":
+            self = .manual(title: try c.decode(String.self, forKey: .title),
+                           description: try c.decode(String.self, forKey: .description),
+                           referenceUrl: try c.decodeIfPresent(String.self, forKey: .referenceUrl))
+        default:
+            throw DecodingError.dataCorruptedError(forKey: .kind, in: c, debugDescription: "unknown source kind")
+        }
+    }
 }
 
 /// 预览与确认的共同请求体。确认时额外带 `clientMsgId` 与 `textDigest`（`clientMsgId` 为 nil 即预览）。
-public struct IssueTaskRequest: Encodable, Equatable, Sendable {
+/// v2 字段（templateVersion、intent、comments、previewVersion）只在 `templateVersion != nil` 时编码：
+/// Bridge 对「带了其它 v2 字段却没有 templateVersion」返回 400，所以旧格式必须一个都不带（A2-plan2 §1）。
+public struct IssueTaskRequest: Codable, Equatable, Sendable {
     public let targetId: String
     public let destinationVersion: String
     public let source: IssueTaskSourceInput
@@ -172,15 +208,24 @@ public struct IssueTaskRequest: Encodable, Equatable, Sendable {
     public let textDigest: String?
     /// nil = 不编码该字段（旧 Bridge / 旧调用）；预览与确认必须同值，否则服务端按语言不同拒绝重投。
     public let templateLanguage: IssueTaskTemplateLanguage?
+    public let templateVersion: Int?
+    public let intent: IssueTaskIntent?
+    public let comments: [IssueTaskCommentRef]
+    public let previewVersion: String?
 
     public init(targetId: String, destinationVersion: String, source: IssueTaskSourceInput, instructions: String,
-                ackClosed: Bool, clientMsgId: String? = nil, textDigest: String? = nil, templateLanguage: IssueTaskTemplateLanguage? = nil) {
+                ackClosed: Bool, clientMsgId: String? = nil, textDigest: String? = nil, templateLanguage: IssueTaskTemplateLanguage? = nil,
+                templateVersion: Int? = nil, intent: IssueTaskIntent? = nil, comments: [IssueTaskCommentRef] = [], previewVersion: String? = nil) {
         self.targetId = targetId; self.destinationVersion = destinationVersion; self.source = source
         self.instructions = instructions; self.ackClosed = ackClosed; self.clientMsgId = clientMsgId; self.textDigest = textDigest
         self.templateLanguage = templateLanguage
+        self.templateVersion = templateVersion; self.intent = intent; self.comments = comments; self.previewVersion = previewVersion
     }
 
-    enum Keys: String, CodingKey { case targetId, destinationVersion, source, instructions, ackClosed, clientMsgId, textDigest, templateLanguage }
+    enum Keys: String, CodingKey {
+        case targetId, destinationVersion, source, instructions, ackClosed, clientMsgId, textDigest, templateLanguage
+        case templateVersion, intent, comments, previewVersion
+    }
 
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: Keys.self)
@@ -192,13 +237,36 @@ public struct IssueTaskRequest: Encodable, Equatable, Sendable {
         try c.encodeIfPresent(clientMsgId, forKey: .clientMsgId)
         try c.encodeIfPresent(textDigest, forKey: .textDigest)
         try c.encodeIfPresent(templateLanguage, forKey: .templateLanguage)
+        if let templateVersion {
+            try c.encode(templateVersion, forKey: .templateVersion)
+            try c.encodeIfPresent(intent, forKey: .intent)
+            // manual 来源不能带 comments（即使是空数组也不行），空的 GitHub 评论列表也不编码。
+            if case .github = source, !comments.isEmpty { try c.encode(comments, forKey: .comments) }
+            try c.encodeIfPresent(previewVersion, forKey: .previewVersion)
+        }
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        targetId = try c.decode(String.self, forKey: .targetId)
+        destinationVersion = try c.decode(String.self, forKey: .destinationVersion)
+        source = try c.decode(IssueTaskSourceInput.self, forKey: .source)
+        instructions = try c.decode(String.self, forKey: .instructions)
+        ackClosed = try c.decode(Bool.self, forKey: .ackClosed)
+        clientMsgId = try c.decodeIfPresent(String.self, forKey: .clientMsgId)
+        textDigest = try c.decodeIfPresent(String.self, forKey: .textDigest)
+        templateLanguage = try c.decodeIfPresent(IssueTaskTemplateLanguage.self, forKey: .templateLanguage)
+        templateVersion = try c.decodeIfPresent(Int.self, forKey: .templateVersion)
+        intent = try c.decodeIfPresent(IssueTaskIntent.self, forKey: .intent)
+        comments = try c.decodeIfPresent([IssueTaskCommentRef].self, forKey: .comments) ?? []
+        previewVersion = try c.decodeIfPresent(String.self, forKey: .previewVersion)
     }
 }
 
 /// 写接口的业务错误（HTTP 非 2xx）。`code` 是 Bridge 的固定错误码；旧 Bridge 没有该路由时为 404 且无码。
 public enum IssueTaskError: Error, Equatable, Sendable {
-    /// `reason` 只在读取路径出现（Bridge-A 起）：固定的 GitHub 原因码，不含原始输出。
-    case http(status: Int, code: String?, reason: String? = nil)
+    /// `reason` 只在读取路径出现（Bridge-A 起）。`holderLabel` 的字段名待 B3 冻结：B2 不给，解码时恒为 nil。
+    case http(status: Int, code: String?, reason: String? = nil, holderLabel: String? = nil)
     /// 旧 Bridge：options 路由本身 404（没有 issue-task 路由）。只由 options 请求产生，不与 Issue 的合法 404 混淆（A1-187 R3）。
     case unsupported
     public var isUnsupportedBridge: Bool { self == .unsupported }
@@ -206,9 +274,9 @@ public enum IssueTaskError: Error, Equatable, Sendable {
     /// 把 HTTP 失败映射为 Kit 的错误。options 路由的 404 一律是旧 Bridge；其它路由保留固定错误码。
     public static func failure(status: Int, body: Data, optionsRoute: Bool) -> IssueTaskError {
         if optionsRoute, status == 404 { return .unsupported }
-        struct Body: Decodable { let error: String?; let reason: String? }
+        struct Body: Decodable { let error: String?; let reason: String?; let holderLabel: String? }
         let decoded = try? JSONDecoder().decode(Body.self, from: body)
-        return .http(status: status, code: decoded?.error, reason: decoded?.reason)
+        return .http(status: status, code: decoded?.error, reason: decoded?.reason, holderLabel: decoded?.holderLabel)
     }
 }
 
@@ -253,7 +321,7 @@ public enum IssueTaskRules {
     public static func errorCopy(_ error: Error) -> String {
         guard let e = error as? IssueTaskError else { return KitL10n.string("派发失败，消息没有发出。") }
         if e.isUnsupportedBridge { return upgradeCopy }
-        guard case let .http(_, code, _) = e, let code else { return KitL10n.string("派发失败，消息没有发出。") }
+        guard case let .http(_, code, _, _) = e, let code else { return KitL10n.string("派发失败，消息没有发出。") }
         return copy(forCode: code)
     }
 
@@ -302,9 +370,30 @@ public enum IssueTaskRules {
         case "not_found": return KitL10n.string("找不到这个 Issue，或它不在允许的来源仓库里。")
         case "shutting_down": return KitL10n.string("Bridge 正在停止，请稍后再试。")
         case "unauthorized": return KitL10n.string("连接已失效，请重新配对。")
+        case "stale_request": return KitL10n.string("Issue、评论、模板或会话已变化，这条请求没有派发。请重新预览后再确认。")
+        case "receipt_expired": return KitL10n.string("这条请求已经受理过，回执已过期（超过 30 天）。")
+        case "issue_claimed": return KitL10n.string("这个 Issue 已被其他会话领取。")
+        case "claim_changed": return KitL10n.string("领取状态已变化，请刷新后再试。")
+        case "claim_check_busy": return KitL10n.string("正在核对这个领取，请稍后再试。")
         case "github_source_management_required": return KitL10n.string("这台设备还不能管理 GitHub 来源。")
         default: return KitL10n.string("派发失败，消息没有发出。")
         }
+    }
+
+    /// 已被领取：带持有者名称时显示名称（持有者名 B3 才提供），否则用无名版本。
+    public static func issueClaimedCopy(holderLabel: String?) -> String {
+        guard let name = holderLabel, !name.isEmpty else { return copy(forCode: "issue_claimed") }
+        return KitL10n.format("这个 Issue 已被「%@」领取。", name)
+    }
+
+    /// 领取接口的固定文案（K2b 接线；not_found 只在领取接口上使用，通用的 not_found 不变）。
+    public static func claimCopy(forCode code: String) -> String {
+        code == "not_found" ? KitL10n.string("找不到这个领取，可能已经释放。") : copy(forCode: code)
+    }
+
+    /// 413：带了评论时单独提示，说明是评论导致超限（不自动截断）。
+    public static func tooLargeCopy(hasComments: Bool) -> String {
+        hasComments ? KitL10n.string("加上选中的评论后超过 8000 字符上限。请取消勾选部分评论或精简补充；不会自动截断。") : copy(forCode: "prompt_too_large")
     }
 
     /// 来源增删的失败文案。`source_changed` 在这里指来源清单已变化，与派发预览的 `source_changed` 含义不同，所以不放进 `copy(forCode:)`。
@@ -334,27 +423,63 @@ public enum IssueTaskRules {
     }
 }
 
+/// 意图（A2-plan2 §2.1）：只写进任务要求，不限制会话的权限。
+public enum IssueTaskIntent: String, Codable, Sendable, CaseIterable { case implement, analyze, review }
+
+/// 选中的评论在请求里的引用：评论 ID 与其预览时的版本（HMAC，Bridge 重启即失效）。
+public struct IssueTaskCommentRef: Codable, Equatable, Hashable, Sendable {
+    public let id: String
+    public let version: String
+    public init(id: String, version: String) { self.id = id; self.version = version }
+}
+
+/// 勾选评论的结果：添加、移除、达到上限、或评论不可选。
+public enum IssueTaskCommentToggle: Equatable, Sendable { case added, removed, limit, notSelectable }
+
+/// 预览过期的原因（A2-plan2 §2.2）：界面据此显示对应的旧正文说明。
+public enum IssueTaskDraftField: Sendable, Equatable { case instructions, comments, intent, target, issue, language, other }
+
 /// 派发表单的草稿（只在界面内存中，不落盘）。任何会进入正文的字段变化都会作废已取得的预览，
 /// 确认只能用当前预览的 textDigest 与版本（spec §4：预览后的编辑必须重新预览）。
 public struct IssueTaskDraft: Equatable, Sendable {
     public enum Source: Equatable, Sendable { case github, manual }
 
-    public var source: Source = .github { didSet { if oldValue != source { touched() } } }
-    public var targetId: String? { didSet { if oldValue != targetId { touched() } } }
-    public var destinationVersion: String? { didSet { if oldValue != destinationVersion { touched() } } }
-    public var sourceId: String? { didSet { if oldValue != sourceId { issue = nil; touched() } } }
-    public var issue: IssueTaskDetail? { didSet { if oldValue != issue { touched() } } }
-    public var instructions: String = "" { didSet { if oldValue != instructions { touched() } } }
-    public var ackClosed: Bool = false { didSet { if oldValue != ackClosed { touched() } } }
-    public var title: String = "" { didSet { if oldValue != title { touched() } } }
-    public var description: String = "" { didSet { if oldValue != description { touched() } } }
-    public var referenceUrl: String = "" { didSet { if oldValue != referenceUrl { touched() } } }
+    /// 旧 Bridge 与 v2 的开关：由 options 的 issueDispatchV2 能力位同步（K2a 只解码，接线后生效）。
+    public static let maxComments = 10
+
+    public var source: Source = .github { didSet { if oldValue != source { touched(.other) } } }
+    public var targetId: String? { didSet { if oldValue != targetId { touched(.target) } } }
+    public var destinationVersion: String? { didSet { if oldValue != destinationVersion { touched(.target) } } }
+    public var sourceId: String? { didSet { if oldValue != sourceId { issue = nil; comments = []; touched(.issue) } } }
+    public var issue: IssueTaskDetail? {
+        didSet {
+            if oldValue != issue {
+                if oldValue?.number != issue?.number { comments = [] }
+                touched(.issue)
+            }
+        }
+    }
+    public var instructions: String = "" { didSet { if oldValue != instructions { touched(.instructions) } } }
+    public var ackClosed: Bool = false { didSet { if oldValue != ackClosed { touched(.other) } } }
+    public var title: String = "" { didSet { if oldValue != title { touched(.other) } } }
+    public var description: String = "" { didSet { if oldValue != description { touched(.other) } } }
+    public var referenceUrl: String = "" { didSet { if oldValue != referenceUrl { touched(.other) } } }
+    public var intent: IssueTaskIntent = .implement { didSet { if oldValue != intent { touched(.intent) } } }
+    /// 选中的评论，按评论在列表中的先后顺序（不按点选顺序，Q2）。换 sourceId 或换 Issue 编号时清空。
+    public private(set) var comments: [IssueTaskCommentRef] = []
+    /// 由 options 能力位同步；为 false 时请求按旧格式发（Q1）。只认 templateVersion == 1。
+    public private(set) var dispatchV2 = false
+    /// 能力位声明的意图集合（v2 下才有值）：选中的意图不在其中则不可预览。
+    public private(set) var dispatchIntents: Set<String> = []
     /// 随请求发出的模板语言（预览与确认同源）；只能经 syncTemplateLanguage 设置。
     public private(set) var templateLanguage: IssueTaskTemplateLanguage?
     /// 英文界面遇到旧 Bridge：不预览、不发请求，界面显示升级提示。
     public private(set) var templateNeedsNewerBridge = false
     /// 最近一次预览（只在它与当前草稿一致时可确认）。
     public private(set) var preview: IssueTaskPreview?
+    /// 过期的预览：编辑后保留旧正文供显示，标记「已过期」；它不能用于确认。
+    public private(set) var expiredPreview: IssueTaskPreview?
+    public private(set) var expiredBy: IssueTaskDraftField?
 
     /// 草稿内容的版本：任何会进入请求或正文的字段变化都递增。异步读取绑定发起时的版本，返回时不一致即丢弃（A1-190 F1）。
     public private(set) var revision = 0
@@ -362,6 +487,52 @@ public struct IssueTaskDraft: Equatable, Sendable {
     public init() {}
 
     public mutating func setPreview(_ p: IssueTaskPreview?) { preview = p }
+
+    /// 选中或取消一条评论。`loaded` 是当前列表中的评论（用于按列表顺序排序）。
+    @discardableResult
+    public mutating func toggleComment(_ c: IssueTaskComment, in loaded: [IssueTaskComment]) -> IssueTaskCommentToggle {
+        guard source == .github else { return .notSelectable }
+        if let index = comments.firstIndex(where: { $0.id == c.id }) {
+            comments.remove(at: index)
+            touched(.comments)
+            return .removed
+        }
+        guard c.canAddToTask, let version = c.version else { return .notSelectable }
+        if comments.count >= Self.maxComments { return .limit }
+        comments.append(IssueTaskCommentRef(id: c.id, version: version))
+        let order = Dictionary(loaded.enumerated().map { ($0.element.id, $0.offset) }, uniquingKeysWith: { a, _ in a })
+        comments.sort { (order[$0.id] ?? Int.max) < (order[$1.id] ?? Int.max) }
+        touched(.comments)
+        return .added
+    }
+
+    /// 由 options 能力位同步：能力从无到有（或反之）会让预览过期。
+    public mutating func syncDispatchCapability(_ o: IssueTaskOptions?) {
+        let cap = o?.issueDispatchV2
+        let v2 = cap?.templateVersion == 1
+        let intents: Set<String> = v2 ? Set(cap?.intents ?? []) : []
+        guard v2 != dispatchV2 || intents != dispatchIntents else { return }
+        dispatchV2 = v2
+        dispatchIntents = intents
+        touched(.other)
+    }
+
+    /// 按服务端最新的评论删掉已经变化或已不存在的选中评论；返回删掉的条数（大于 0 时界面提示）。
+    /// `complete` 为假（列表未加载完，或 pager 因上限停止）时，缺失的条目可能在后几页，只删版本已变的；为真（pager 为 .end）才同时删缺失项。
+    @discardableResult
+    public mutating func reconcileComments(_ loaded: [IssueTaskComment], complete: Bool) -> Int {
+        let current = Dictionary(loaded.compactMap { c in c.version.map { (c.id, $0) } }, uniquingKeysWith: { a, _ in a })
+        let kept = comments.filter { ref in
+            if let v = current[ref.id] { return v == ref.version }
+            return !complete
+        }
+        let removed = comments.count - kept.count
+        if removed > 0 {
+            comments = kept
+            touched(.comments)
+        }
+        return removed
+    }
 
     /// 按当前界面语言与 Bridge 能力更新模板语言；变化即作废预览（旧在途结果随 revision 丢弃）。
     /// `pending`＝有结果未知的提交：它保留原请求、原语言与原 UUID，只能原样重投，此时一律不改草稿。返回是否发生了变化。
@@ -375,7 +546,7 @@ public struct IssueTaskDraft: Equatable, Sendable {
         }
         guard lang != templateLanguage || blocked != templateNeedsNewerBridge else { return false }
         templateLanguage = lang; templateNeedsNewerBridge = blocked
-        touched()
+        touched(.language)
         return true
     }
 
@@ -384,17 +555,24 @@ public struct IssueTaskDraft: Equatable, Sendable {
     public mutating func acceptPreview(_ p: IssueTaskPreview, startedAt revision: Int) -> Bool {
         guard revision == self.revision else { return false }
         preview = p
+        expiredPreview = nil
+        expiredBy = nil
         return true
     }
 
-    private mutating func touched() {
+    private mutating func touched(_ field: IssueTaskDraftField) {
+        expiredPreview = preview ?? expiredPreview
+        expiredBy = field
         preview = nil
         revision += 1
     }
 
     /// 来源是否已准备好预览：GitHub 需要选中 Issue（已关闭还需确认）；手工需要标题与说明，参考链接若填写必须合法。
+    /// 旧格式（dispatchV2 为假）不能带意图或评论：这些入口在界面上不出现，这里只是兜底。
     public var readyForPreview: Bool {
         guard !templateNeedsNewerBridge, let targetId, destinationVersion != nil else { return false }
+        if !dispatchV2 && (intent != .implement || !comments.isEmpty) { return false }
+        if dispatchV2 && !dispatchIntents.contains(intent.rawValue) { return false }
         switch source {
         case .github:
             guard let issue else { return false }
@@ -405,17 +583,25 @@ public struct IssueTaskDraft: Equatable, Sendable {
         }
     }
 
-    /// 预览请求（不带确认字段）。未就绪返回 nil。
+    /// 预览请求（不带确认字段）。未就绪返回 nil。旧格式时 v2 字段都不编码，与旧版逐字节相同。
     public func previewRequest() -> IssueTaskRequest? {
         guard readyForPreview, let targetId, let destinationVersion else { return nil }
-        return IssueTaskRequest(targetId: targetId, destinationVersion: destinationVersion, source: sourceInput(), instructions: instructions, ackClosed: ackClosed, templateLanguage: templateLanguage)
+        return IssueTaskRequest(targetId: targetId, destinationVersion: destinationVersion, source: sourceInput(), instructions: instructions,
+                                ackClosed: ackClosed, templateLanguage: templateLanguage,
+                                templateVersion: dispatchV2 ? 1 : nil, intent: dispatchV2 ? intent : nil,
+                                comments: dispatchV2 ? comments : [])
     }
 
     /// 确认请求：只在当前预览存在时生成，回传预览的 textDigest 与服务端给出的来源版本。
+    /// v2 草稿必须有预览给出的 previewVersion，否则返回 nil。
     public func createRequest(clientMsgId: String) -> IssueTaskRequest? {
         guard let preview, let targetId, let destinationVersion else { return nil }
+        if dispatchV2 && preview.previewVersion == nil { return nil }
         return IssueTaskRequest(targetId: targetId, destinationVersion: destinationVersion, source: sourceInput(), instructions: instructions,
-                                ackClosed: ackClosed, clientMsgId: clientMsgId, textDigest: preview.textDigest, templateLanguage: templateLanguage)
+                                ackClosed: ackClosed, clientMsgId: clientMsgId, textDigest: preview.textDigest, templateLanguage: templateLanguage,
+                                templateVersion: dispatchV2 ? 1 : nil, intent: dispatchV2 ? intent : nil,
+                                comments: dispatchV2 ? comments : [],
+                                previewVersion: dispatchV2 ? preview.previewVersion : nil)
     }
 
     private func sourceInput() -> IssueTaskSourceInput {
@@ -456,6 +642,10 @@ public struct IssueTaskComment: Decodable, Equatable, Sendable, Identifiable {
     public let selectable: Bool
     /// 敏感、不可用或过长时 Bridge 给出的占位标记：sensitive / unavailable / too_large。
     public var placeholder: String? = nil
+    /// 评论版本（B2）：只有正文合格（非占位且非空）时才给；用于勾选加入正文（A2-plan2 §1）。
+    public var version: String? = nil
+    /// 能加入任务正文：可选、非占位、且带版本。
+    public var canAddToTask: Bool { selectable && placeholder == nil && version != nil }
     /// 占位评论只显示本地化固定文案，不使用 Bridge 给出的中文占位原文。
     public var displayBody: String { placeholder.map(IssueTaskCopy.commentPlaceholder) ?? body }
     public var isPlaceholder: Bool { placeholder != nil }
@@ -486,4 +676,69 @@ public struct IssueTaskSourceResult: Decodable, Equatable, Sendable {
     public let source: Source?
     public let removed: Bool?
     public let sourceGeneration: String
+}
+
+/// v2 派发的固定文案（A2-plan2 §5.2、§5.3、§5.5 与 delta §3）。界面只调用这些函数，不自己拼字符串。
+public enum IssueTaskDispatchCopy {
+    private static func t(_ key: String) -> String { KitL10n.string(key) }
+
+    // §5.2 意图
+    public static var intentSectionTitle: String { t("意图") }
+    public static func intentName(_ intent: IssueTaskIntent) -> String {
+        switch intent {
+        case .implement: return t("实现")
+        case .analyze: return t("分析")
+        case .review: return t("评审")
+        }
+    }
+    public static func intentSummary(_ intent: IssueTaskIntent) -> String {
+        switch intent {
+        case .implement: return t("按 Issue 实现并验证")
+        case .analyze: return t("只分析，不修改代码")
+        case .review: return t("只评审，不修改代码")
+        }
+    }
+    /// 建议补充文本：只在用户点「应用建议」时填入（Q5）。
+    public static func intentSuggestion(_ intent: IssueTaskIntent) -> String {
+        switch intent {
+        case .implement: return t("完成后说明改动范围和验证结果。")
+        case .analyze: return t("说明结论的依据，列出还需要确认的问题。")
+        case .review: return t("按严重程度列出问题，并给出修改建议。")
+        }
+    }
+    public static var intentNote: String { t("意图只写进任务要求，不限制会话的权限。") }
+    public static var applySuggestion: String { t("应用建议") }
+    public static var upgradeForV2: String { t("这台 Bridge 还不支持意图、评论和领取，请升级 Bridge。") }
+
+    // §5.3 预览过期与评论勾选
+    public static var expiredTitle: String { t("预览已过期") }
+    public static var regeneratePreview: String { t("重新生成预览") }
+    public static func expiredText(_ field: IssueTaskDraftField) -> String {
+        switch field {
+        case .instructions: return t("补充已修改，下面的正文是旧的。")
+        case .comments: return t("选中的评论已变化，下面的正文是旧的。")
+        case .intent: return t("意图已变化，下面的正文是旧的。")
+        case .target: return t("执行会话已变化，下面的正文是旧的。")
+        case .issue: return t("Issue 已变化，下面的正文是旧的。")
+        case .language: return t("模板语言已变化，下面的正文是旧的。")
+        case .other: return t("内容已变化，下面的正文是旧的。")
+        }
+    }
+    public static var addToTask: String { t("加入任务正文") }
+    public static func selectedCount(_ n: Int) -> String { KitL10n.format("已选 %lld 条评论加入正文", n) }
+    public static var maxCommentsCopy: String { t("最多选 10 条评论。") }
+    public static var notSelectableCopy: String { t("这条评论不能加入正文。") }
+    public static func budget(_ units: Int) -> String { KitL10n.format("补充与评论约 %lld / 8000 字符", units) }
+    /// 评论有更新、被移除了若干条选中评论（reconcileComments 的结果）。
+    public static func commentsRemoved(_ n: Int) -> String { KitL10n.format("选中的评论有更新，已移除 %lld 条，请重新勾选。", n) }
+
+    // §5.5 待核对提交
+    public static var pendingTitle: String { t("有一条结果不明的派发") }
+    public static var resubmit: String { t("按原请求重新提交") }
+    public static var resubmitNote: String { t("重新提交会使用原请求和原编号；如果之前已受理，只会返回原来的结果。") }
+    public static var unknownNote: String { t("无法确认上次派发是否已受理，请到会话里查看。") }
+    public static var refusedTitle: String { t("Bridge 已拒绝这条请求。") }
+    public static var refusedNote: String { t("这条请求没有受理，内容已变化。请重新预览后再派发。") }
+    public static var discard: String { t("放弃这条提交") }
+    public static var discardWarning: String { t("如果之前的请求仍在处理，放弃后再派发可能会重复。") }
 }

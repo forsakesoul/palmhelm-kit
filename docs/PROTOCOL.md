@@ -278,6 +278,8 @@ Read-path additions: `github.readV2Supported` is the capability probe (missing m
 | GET `/v1/issue-tasks/github/issues/{sourceId}/{number}/comments?cursor=...` | `{items:[{id,author,body,createdAt,updatedAt,url?,attachments:[{url}],selectable,placeholder?}],hasMore,nextCursor?}`; `placeholder` is `sensitive`, `unavailable` or `too_large` |
 | POST `/v1/issue-tasks/preview` | control; request below; returns `{text,textDigest,destinationVersion,sourceVersion?}` |
 | POST `/v1/issue-tasks` | control; same request plus clientMsgId/textDigest;202 `{accepted,eventKey}` |
+| POST `/v1/issue-tasks` (v2) | control; adds `templateVersion:1`, `intent`, `comments:[{id,version}]` (GitHub only, ≤10, list order) and, on create, `previewVersion`. Sending any of these without `templateVersion` is a 400. Terminal: 202, 410 `receipt_expired` (also for legacy requests), 409 `stale_request` (v2 only). Other 409/413/… outcomes are non-terminal and keep the pending submission. Needs Bridge v2 enabled; Kit only sends v2 when `options.issueDispatchV2` is present |
+| GET `/v1/issue-tasks/options` (v2 fields) | adds `issueDispatchV2:{intents,templateVersion,claims,history}`, `sources[].generation` (decimal string, required for remote removal), `github.viewerKey` |
 | POST `/v1/issue-tasks/github/sources` | control; body `{"repo":"owner/repo"}`; returns `{source:{sourceId,repo,generation},sourceGeneration}`; a device without source management gets `github_source_management_required` |
 | DELETE `/v1/issue-tasks/github/sources/{sourceId}?generation=N` | control; returns `{removed,sourceGeneration}`; a stale generation gets `source_changed` |
 

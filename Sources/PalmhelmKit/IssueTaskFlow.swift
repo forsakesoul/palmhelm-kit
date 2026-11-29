@@ -33,7 +33,7 @@ public extension IssueTaskTransport {
 extension BridgeClient: IssueTaskTransport {}
 
 /// 失败后的恢复动作：作废预览、重新读取来源或选项，由用户显式重新预览或重选（不悄悄续用旧身份）。
-public enum IssueTaskRecovery: Equatable, Sendable {
+public enum IssueTaskRecovery: Codable, Equatable, Sendable {
     case none
     case repreview
     case refreshDetail
@@ -68,15 +68,16 @@ public enum IssueTaskFlow {
         guard let e = error as? IssueTaskError else { return .unknown }
         switch e {
         case .unsupported: return .legacyBridge
-        case let .http(_, code, _): return .refused(code: code, recovery: recovery(for: code))
+        case let .http(_, code, _, _): return .refused(code: code, recovery: recovery(for: code))
         }
     }
 
     public static func recovery(for code: String?) -> IssueTaskRecovery {
         switch code {
         case "source_changed": return .refreshDetail
-        case "destination_changed": return .refreshOptions
-        case "preview_changed": return .repreview
+        case "destination_changed", "target_unavailable": return .refreshOptions
+        case "preview_changed", "stale_request": return .repreview
+        case "issue_claimed": return .refreshDetail
         default: return .none
         }
     }
@@ -126,4 +127,113 @@ extension IssueTaskFlow {
     public static func createOnce(_ transport: IssueTaskTransport, _ request: IssueTaskRequest) async -> Result<IssueTaskCreated, Error> {
         do { return .success(try await transport.issueTaskCreate(request)) } catch { return .failure(error) }
     }
+}
+
+/// 一次 Create 的结果分类（A2-plan2 §2.3，delta §2.2 的终态表）。只有 accepted、acceptedReceiptExpired、staleRejected 是终态。
+public enum IssueTaskSubmitOutcome: Codable, Equatable, Sendable {
+    case accepted(eventKey: String)
+    /// 410 receipt_expired：已受理（v2 与旧格式都是），按已受理处理，同时清草稿。
+    case acceptedReceiptExpired
+    /// 409 stale_request：只有 v2 会出现，已确定陈旧；回到草稿重新预览，之后用新键。
+    case staleRejected
+    /// 非终态：Bridge 给出了确定的拒绝，这次没有入队；待核对提交保留。
+    case refused(code: String?, recovery: IssueTaskRecovery, holderLabel: String?)
+    /// 网络失败、超时、解码失败：没有确定答复，待核对提交保留，且不能放弃。
+    case unknown
+    /// options 404（旧 Bridge 已不支持），原请求无法收束。
+    case legacyBridge
+
+    public var isTerminal: Bool {
+        switch self {
+        case .accepted, .acceptedReceiptExpired, .staleRejected: return true
+        case .refused, .unknown, .legacyBridge: return false
+        }
+    }
+
+    public var clearsDraft: Bool {
+        switch self {
+        case .accepted, .acceptedReceiptExpired: return true
+        case .staleRejected, .refused, .unknown, .legacyBridge: return false
+        }
+    }
+}
+
+extension IssueTaskFlow {
+    /// 把 Create 的结果映射为 outcome。202 按已受理；410 receipt_expired 按已受理；409 stale_request 为终态陈旧；
+    /// 其它 HTTP 错误是 Bridge 的确定答复（refused）；网络等没有答复的情况是 unknown。
+    public static func submitOutcome(_ result: Result<IssueTaskCreated, Error>) -> IssueTaskSubmitOutcome {
+        switch result {
+        case let .success(created):
+            return .accepted(eventKey: created.eventKey)
+        case let .failure(error):
+            if error is IssueTaskBlocked { return .unknown }
+            guard let e = error as? IssueTaskError else { return .unknown }
+            switch e {
+            case .unsupported:
+                return .legacyBridge
+            case let .http(status, code, _, holderLabel):
+                if status == 410, code == "receipt_expired" { return .acceptedReceiptExpired }
+                if status == 409, code == "stale_request" { return .staleRejected }
+                return .refused(code: code, recovery: recovery(for: code), holderLabel: holderLabel)
+            }
+        }
+    }
+}
+
+/// 本机受保护存储里的「待核对提交」（A2-plan2 §2.3）：完整、不可变的原 Create 请求加绑定信息，以及最近一次确定答复。
+/// 存储与文件保护在两端实现；这里只定义内容、编码与恢复判定。正文不在其中，只有原请求（手工来源的标题与说明除外，它们是用户自己的输入）。
+public struct IssueTaskPendingRecord: Codable, Equatable, Sendable {
+    public static let currentSchemaVersion = 1
+    public let schemaVersion: Int
+    /// 两端提供的稳定 Bridge 标识（不用每次重启都会变的 connectionEpoch）。
+    public let bridgeScope: String
+    public let deviceId: String
+    public let draftId: String?
+    public let createdAt: Int64
+    public let request: IssueTaskRequest
+    /// 最近一次按原请求重投的结果；决定「放弃这条提交」是否可见（delta §2.2）。
+    public private(set) var lastOutcome: IssueTaskSubmitOutcome?
+
+    /// 只有 clientMsgId 与 textDigest 都存在的确认请求才能形成记录；否则返回 nil。
+    public static func make(bridgeScope: String, deviceId: String, draftId: String?, createdAt: Int64, request: IssueTaskRequest) -> IssueTaskPendingRecord? {
+        guard request.clientMsgId != nil, request.textDigest != nil else { return nil }
+        return IssueTaskPendingRecord(schemaVersion: currentSchemaVersion, bridgeScope: bridgeScope, deviceId: deviceId,
+                                      draftId: draftId, createdAt: createdAt, request: request, lastOutcome: nil)
+    }
+
+    private init(schemaVersion: Int, bridgeScope: String, deviceId: String, draftId: String?, createdAt: Int64,
+                 request: IssueTaskRequest, lastOutcome: IssueTaskSubmitOutcome?) {
+        self.schemaVersion = schemaVersion; self.bridgeScope = bridgeScope; self.deviceId = deviceId
+        self.draftId = draftId; self.createdAt = createdAt; self.request = request; self.lastOutcome = lastOutcome
+    }
+
+    /// 记录一次重投的结果（只保留最近一次）。
+    public mutating func record(_ outcome: IssueTaskSubmitOutcome) { lastOutcome = outcome }
+
+    /// 「放弃这条提交」可见：最近一次拿到了 Bridge 的确定答复（refused 或 legacyBridge）。`.unknown` 或从未重投时不可见。
+    public var canDiscard: Bool {
+        switch lastOutcome {
+        case .refused, .legacyBridge: return true
+        case .accepted, .acceptedReceiptExpired, .staleRejected, .unknown, .none: return false
+        }
+    }
+
+    public func encoded() throws -> Data { try JSONEncoder().encode(self) }
+
+    /// 恢复：nil 为没有记录；schemaVersion 不认识、解码失败、或绑定不符时为 lost（只提示，不重投）。
+    /// 调用方必须按 (bridgeScope, deviceId) 分槽存储：否则连到另一个 Bridge 时会误报 lost，用户确认后原记录即丢失。
+    public static func restore(_ data: Data?, bridgeScope: String, deviceId: String) -> IssueTaskPendingRestore {
+        guard let data else { return .none }
+        guard let record = try? JSONDecoder().decode(IssueTaskPendingRecord.self, from: data),
+              record.schemaVersion == currentSchemaVersion,
+              record.bridgeScope == bridgeScope, record.deviceId == deviceId else { return .lost }
+        return .pending(record)
+    }
+}
+
+/// 恢复结果：没有记录、有可重投的记录、或记录已失效。
+public enum IssueTaskPendingRestore: Equatable, Sendable {
+    case none
+    case pending(IssueTaskPendingRecord)
+    case lost
 }
