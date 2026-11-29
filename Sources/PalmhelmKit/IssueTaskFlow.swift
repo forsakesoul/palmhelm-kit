@@ -91,7 +91,7 @@ public enum IssueTaskFlow {
         case "source_changed": return .refreshDetail
         case "destination_changed", "target_unavailable": return .refreshOptions
         case "preview_changed", "stale_request": return .repreview
-        case "issue_claimed": return .refreshDetail
+        case "issue_claimed", "claim_changed": return .refreshDetail
         default: return .none
         }
     }

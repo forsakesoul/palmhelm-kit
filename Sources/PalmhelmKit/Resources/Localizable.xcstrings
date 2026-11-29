@@ -14078,19 +14078,19 @@
         }
       }
     },
-    "历史未知": {
+    "暂无领取记录": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "History unknown"
+            "value": "No claim recorded yet"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "历史未知"
+            "value": "暂无领取记录"
           }
         }
       }
@@ -14261,6 +14261,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "来源或账号已变化，请刷新后再核对。"
+          }
+        }
+      }
+    },
+    "派发历史": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispatch History"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "派发历史"
+          }
+        }
+      }
+    },
+    "来源已隐藏": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source hidden"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来源已隐藏"
+          }
+        }
+      }
+    },
+    "再派": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispatch Again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再派"
+          }
+        }
+      }
+    },
+    "最近 30 天没有派发记录。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No dispatches in the last 30 days."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 30 天没有派发记录。"
+          }
+        }
+      }
+    },
+    "会话已不存在，请重新选择。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That session no longer exists. Choose another."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会话已不存在，请重新选择。"
           }
         }
       }

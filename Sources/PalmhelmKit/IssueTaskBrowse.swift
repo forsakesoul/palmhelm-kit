@@ -680,7 +680,7 @@ public enum IssueTaskClaimCopy {
     public static var reopenNote: String { KitL10n.string("重新打开后不会自动领取；旧会话可能还在处理之前的任务。") }
     public static var unsupportedBridge: String { KitL10n.string("这台 Bridge 还不支持领取，请升级 Bridge。") }
     public static var unclaimed: String { KitL10n.string("未领取") }
-    public static var historyUnknown: String { KitL10n.string("历史未知") }
+    public static var historyUnknown: String { KitL10n.string("暂无领取记录") }
     public static var claimedHere: String { KitL10n.string("领取中") }
     public static var checkClaim: String { KitL10n.string("核对领取") }
     public static var releaseClaim: String { KitL10n.string("释放领取") }
@@ -756,6 +756,11 @@ public enum IssueTaskHistoryCopy {
     }
 
     /// 历史的固定文案（H6）：两端共用，避免各自造词。
+    public static var historyTitle: String { KitL10n.string("派发历史") }
+    public static var sourceHidden: String { KitL10n.string("来源已隐藏") }
+    public static var dispatchAgain: String { KitL10n.string("再派") }
+    public static var noDispatchesInLast30Days: String { KitL10n.string("最近 30 天没有派发记录。") }
+    public static var sessionGone: String { KitL10n.string("会话已不存在，请重新选择。") }
     public static var recordsChanged: String { KitL10n.string("记录已更新，请从头重新加载。") }
     public static var repoNoLongerAllowed: String { KitL10n.string("这个仓库已不在允许清单里。") }
     public static var noRecentDispatches: String { KitL10n.string("这个仓库最近 30 天没有派发记录。") }
