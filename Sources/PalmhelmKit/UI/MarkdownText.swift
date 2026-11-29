@@ -268,6 +268,48 @@ struct BoundedWidthCell: Layout {
 }
 
 #if os(macOS)
+/// Mac 的复制按钮（代码块与消息气泡共用）：点击后图标短暂变对勾，旁边浮出轻提示「已复制」并播报给读屏，约 1.2 秒淡出。
+/// `visible` 只控制平时的显隐（悬停）；提示期间始终可见。透明时仍在读屏树里。
+public struct MarkdownCopyButton: View {
+    let title: String
+    let visible: Bool
+    let action: () -> Void
+    @State private var copied = false
+    @State private var token = 0
+
+    public init(title: String, visible: Bool, action: @escaping () -> Void) {
+        self.title = title
+        self.visible = visible
+        self.action = action
+    }
+
+    public var body: some View {
+        Button {
+            action()
+            token += 1
+            let mine = token
+            withAnimation(.easeOut(duration: 0.15)) { copied = true }
+            AccessibilityNotification.Announcement(KitL10n.string("已复制")).post()
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1.2))
+                if token == mine { withAnimation(.easeIn(duration: 0.25)) { copied = false } }
+            }
+        } label: { Image(systemName: copied ? "checkmark" : "doc.on.doc") }
+        .buttonStyle(.borderless).font(.caption)
+        .help(title).accessibilityLabel(title)
+        .overlay(alignment: .trailing) {
+            if copied {
+                Text(KitL10n.string("已复制")).font(.caption2).foregroundStyle(.secondary)
+                    .padding(.horizontal, 6).padding(.vertical, 2)
+                    .background(.regularMaterial, in: Capsule())
+                    .fixedSize().offset(x: -22).allowsHitTesting(false).accessibilityHidden(true)
+                    .transition(.opacity)
+            }
+        }
+        .opacity(visible || copied ? 1 : 0)
+    }
+}
+
 /// macOS 上可选文字的右键被系统文本菜单接管，自定义菜单只在空白处生效；悬停按钮给一个总能点到的复制入口。
 /// 按钮用 opacity 显隐而不是移除，读屏树里始终存在。
 private struct HoverCopyButton<Content: View>: View {
@@ -285,10 +327,7 @@ private struct HoverCopyButton<Content: View>: View {
     var body: some View {
         content
             .overlay(alignment: .topTrailing) {
-                Button(action: action) { Image(systemName: "doc.on.doc") }
-                    .buttonStyle(.borderless).font(.caption).padding(4)
-                    .help(title).accessibilityLabel(title)
-                    .opacity(hovering ? 1 : 0)
+                MarkdownCopyButton(title: title, visible: hovering, action: action).padding(4)
             }
             .onHover { hovering = $0 }
     }
