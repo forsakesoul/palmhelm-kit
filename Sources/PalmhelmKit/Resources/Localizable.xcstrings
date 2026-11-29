@@ -11577,6 +11577,78 @@
         }
       },
       "shouldGenerateSymbols": false
+    },
+    "复制此块": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy This Block"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制此块"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "复制整条消息": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Whole Message"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制整条消息"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "复制已加载内容": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Loaded Content"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制已加载内容"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已复制": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
     }
   },
   "version": "1.0"

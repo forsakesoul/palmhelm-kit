@@ -12,32 +12,37 @@ public struct PalmhelmMarkdownText: View {
     let snapshot: MarkdownRenderSnapshot?
     /// 新块淡入请求；默认 nil（Mac 与所有旧调用点不变）。只在 snapshot 入口生效。
     let blockReveal: MarkdownBlockReveal?
+    /// 复制源：nil 时视图结构与无菜单时完全一致（旧调用点不变）。
+    let copy: MarkdownCopySource?
     /// 解析结果的生命周期 memo：body 重复求值时相同 text/highlight 不重做块切分与行内解析。
     @State private var memo = PreparedMarkdownMemo()
 
-    public init(text: String, codeBackground: Color = Color.secondary.opacity(0.12), highlight: String? = nil) {
+    public init(text: String, codeBackground: Color = Color.secondary.opacity(0.12), highlight: String? = nil, copy: MarkdownCopySource? = nil) {
         self.text = text
         self.codeBackground = codeBackground
         self.highlight = highlight
         self.snapshot = nil
         self.blockReveal = nil
+        self.copy = copy
     }
 
     /// 已准备句柄入口：每批只准备一次由调用方保证；`blockReveal` 非 nil 时按其排期淡入全新块，其余原样。
-    public init(snapshot: MarkdownRenderSnapshot, codeBackground: Color = Color.secondary.opacity(0.12), blockReveal: MarkdownBlockReveal? = nil) {
+    public init(snapshot: MarkdownRenderSnapshot, codeBackground: Color = Color.secondary.opacity(0.12), blockReveal: MarkdownBlockReveal? = nil, copy: MarkdownCopySource? = nil) {
         self.text = snapshot.text
         self.codeBackground = codeBackground
         self.highlight = snapshot.highlight
         self.snapshot = snapshot
         self.blockReveal = blockReveal
+        self.copy = copy
     }
 
     public var body: some View {
         if let snapshot {
             let schedule = blockReveal.flatMap { MarkdownBlockSchedule(ranges: snapshot.sourceRanges, utf8Count: snapshot.text.utf8.count, reveal: $0) }
-            PreparedBlocksView(blocks: snapshot.prepared.blocks, codeBackground: codeBackground, revealable: true, schedule: schedule)
+            PreparedBlocksView(blocks: snapshot.prepared.blocks, codeBackground: codeBackground, revealable: true, schedule: schedule, copy: copy, ranges: snapshot.sourceRanges, displayed: text)
         } else {
-            PreparedBlocksView(blocks: memo.prepared(text, highlight: highlight).blocks, codeBackground: codeBackground)
+            let prepared = memo.prepared(text, highlight: highlight)
+            PreparedBlocksView(blocks: prepared.blocks, codeBackground: codeBackground, copy: copy, ranges: prepared.ranges, displayed: text)
         }
     }
 }
@@ -69,12 +74,36 @@ struct PreparedBlocksView: View {
     /// 块淡入入口（snapshot 重载）为真时每块都带淡入修饰（无排期 = 恒 1），视图身份在生命周期内不变；其余调用点不带它。
     var revealable = false
     var schedule: MarkdownBlockSchedule?
+    var copy: MarkdownCopySource? = nil
+    /// 与 blocks 同序的显示文源范围（UTF-8）；`displayed` 是这些范围所指的显示文。
+    var ranges: [Range<Int>?] = []
+    var displayed = ""
 
     var body: some View {
+        // 块循环外只算一次字节数：资格判断在视图构建期执行，不能每块重新求 displayed 的计数。
+        let utf8Count = copy == nil ? 0 : displayed.utf8.count
         VStack(alignment: .leading, spacing: 6) {
             ForEach(Array(blocks.enumerated()), id: \.offset) { i, b in
-                if revealable { block(b).modifier(BlockRevealFade(slot: schedule?.slot(for: i))) } else { block(b) }
+                if revealable { withCopyMenu(i, b, utf8Count, block(b).modifier(BlockRevealFade(slot: schedule?.slot(for: i)))) } else { withCopyMenu(i, b, utf8Count, block(b)) }
             }
+        }
+    }
+
+    @ViewBuilder private func withCopyMenu<V: View>(_ i: Int, _ b: PreparedMarkdown.Block, _ utf8Count: Int, _ content: V) -> some View {
+        if let copy {
+            // 菜单闭包在构建时即执行：这里只做资格判断（恒等映射时 O(1)；含生成原子时换算端点），切片与代码重解析在按钮动作里。
+            let range = i < ranges.count ? ranges[i] : nil
+            let eligible = MarkdownCopy.blockEligible(isRule: b.isRule, range: range, source: copy, displayed: displayed, utf8Count: utf8Count)
+            content.contextMenu {
+                if eligible, let range {
+                    Button(MarkdownCopy.blockTitle) {
+                        if let text = MarkdownCopy.blockText(displayed: displayed, range: range, source: copy, isCode: b.isCode) { MarkdownClipboard.write(text) }
+                    }
+                }
+                Button(MarkdownCopy.messageTitle(partial: copy.partial)) { MarkdownClipboard.write(copy.message) }
+            }
+        } else {
+            content
         }
     }
 
@@ -112,6 +141,11 @@ struct PreparedBlocksView: View {
             Text(s).textSelection(.enabled)
         }
     }
+}
+
+private extension PreparedMarkdown.Block {
+    var isRule: Bool { if case .rule = self { true } else { false } }
+    var isCode: Bool { if case .code = self { true } else { false } }
 }
 
 /// 只改 opacity 的块淡入：完整排版与高度始终在位，不条件插入 / 不 transition。排期 slot 为 nil（无排期 / 已跳过 / idle）时当轮即 1，并取消未走完的淡入。
