@@ -14555,6 +14555,582 @@
           }
         }
       }
+    },
+    "此版本暂不能发送新版派发。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This version can't send new-style dispatches yet."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此版本暂不能发送新版派发。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "当前意图已不可用，请重新选择": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The current intent is no longer available. Choose again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前意图已不可用，请重新选择"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这份草稿用了新版功能，请重新开始旧格式草稿": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This draft uses newer features. Start a new draft in the older format."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这份草稿用了新版功能，请重新开始旧格式草稿"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "重新开始": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start over"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新开始"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "请先重新读取已选评论，或重选评论。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload the selected comments first, or choose them again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先重新读取已选评论，或重选评论。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "（仅含已加载评论）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(loaded comments only)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（仅含已加载评论）"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "评论未加载，估算不完整": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comments aren't loaded; the estimate is incomplete"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "评论未加载，估算不完整"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "所选会话或来源已变化，请重新预览。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The selected session or source has changed. Preview again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所选会话或来源已变化，请重新预览。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "来源已变化，请重新选择 Issue。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The source has changed. Choose the issue again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来源已变化，请重新选择 Issue。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "领取的会话身份无法核验，请先到详情核对领取。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The claimed session's identity can't be verified. Check the claim in details first."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "领取的会话身份无法核验，请先到详情核对领取。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "当前会话不可用，请重新选择。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The current session is unavailable. Choose again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前会话不可用，请重新选择。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "浏览 Issue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browse issues"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浏览 Issue"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已打开原会话，暂未定位到这条任务，记录可能还在同步。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opened the original session, but this task isn't located yet. The record may still be syncing."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已打开原会话，暂未定位到这条任务，记录可能还在同步。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "Bridge 返回的分页信息不完整，请重试。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Bridge returned incomplete paging information. Try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bridge 返回的分页信息不完整，请重试。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "允许读取 %@？": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow %@?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许读取 %@？"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这台 Mac 上的 gh 会只读读取这个仓库的 Issue 标题和正文。所有已配对、有读取权限的设备（包括只读设备）都能看到它。随时可以在设置里移除。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The gh on this Mac will read this repository's issue titles and bodies (read-only). Every paired device with read access, including read-only devices, can see it. You can remove it in Settings at any time."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 Mac 上的 gh 会只读读取这个仓库的 Issue 标题和正文。所有已配对、有读取权限的设备（包括只读设备）都能看到它。随时可以在设置里移除。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "移除 %@？": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除 %@？"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "移除后不再读取这个仓库；已经派发出去的任务和正文不会被撤回或删除。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This repository will no longer be read. Tasks and text already dispatched won't be withdrawn or deleted."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除后不再读取这个仓库；已经派发出去的任务和正文不会被撤回或删除。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "移除": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "没能更新来源清单，请稍后重试。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't update the source list. Try again later."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没能更新来源清单，请稍后重试。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "没能确认结果，已重新读取清单。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't confirm the result. The list was reloaded."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没能确认结果，已重新读取清单。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这台 Bridge 还不支持在 App 里管理来源，请升级 Bridge。下面是启动时导入的列表（只读）。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Bridge doesn't support managing sources in the app yet. Update the Bridge. The list below was imported at startup (read-only)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 Bridge 还不支持在 App 里管理来源，请升级 Bridge。下面是启动时导入的列表（只读）。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这台 Mac 连接的是远程 Bridge，没有「管理 GitHub 来源」权限，只能查看。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac is connected to a remote Bridge without Manage GitHub Sources permission, so it can only view."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 Mac 连接的是远程 Bridge，没有「管理 GitHub 来源」权限，只能查看。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这台设备没有「管理 GitHub 来源」权限，只能查看。可以在 Mac 的配对设备列表里打开。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device doesn't have Manage GitHub Sources permission, so it can only view. You can turn it on in the paired devices list on your Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备没有「管理 GitHub 来源」权限，只能查看。可以在 Mac 的配对设备列表里打开。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这台 Bridge 没有给出来源代次，暂时不能从这里移除。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Bridge didn't provide a source generation, so you can't remove it here yet."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 Bridge 没有给出来源代次，暂时不能从这里移除。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "会话目录里发现的仓库": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repositories found in session folders"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会话目录里发现的仓库"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "管理 GitHub 来源": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage GitHub Sources"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理 GitHub 来源"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "允许这台设备添加或移除 GitHub 来源仓库。只能给可控、未暂停的设备打开；已暂停的设备可以关闭。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lets this device add or remove GitHub source repositories. It can be turned on only for devices that have control and aren't paused; paused devices can still have it turned off."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许这台设备添加或移除 GitHub 来源仓库。只能给可控、未暂停的设备打开；已暂停的设备可以关闭。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "修改「%@」的来源管理权限失败：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change source management for \"%@\": %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修改「%@」的来源管理权限失败：%@"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这台设备现在不能修改来源清单，请稍后再试。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device can't change the source list right now. Try again later."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备现在不能修改来源清单，请稍后再试。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这台设备没有管理 GitHub 来源的权限，请在设置里处理。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device doesn't have permission to manage GitHub sources. Change this in Settings."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备没有管理 GitHub 来源的权限，请在设置里处理。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "允许": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
     }
   },
   "version": "1.0"

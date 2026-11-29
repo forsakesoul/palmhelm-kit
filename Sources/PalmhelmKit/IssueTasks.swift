@@ -858,6 +858,15 @@ public struct IssueTaskSourceResult: Decodable, Equatable, Sendable {
 
 /// v2 派发的固定文案（A2-plan2 §5.2、§5.3、§5.5 与 delta §3）。界面只调用这些函数，不自己拼字符串。
 public enum IssueTaskDispatchCopy {
+    public static var v2CreateDisabled: String { KitL10n.string("此版本暂不能发送新版派发。") }
+    public static var intentUnavailable: String { KitL10n.string("当前意图已不可用，请重新选择") }
+    public static var draftNeedsLegacyRestart: String { KitL10n.string("这份草稿用了新版功能，请重新开始旧格式草稿") }
+    public static var restartDraft: String { KitL10n.string("重新开始") }
+    public static var reloadSelectedComments: String { KitL10n.string("请先重新读取已选评论，或重选评论。") }
+    public static var budgetLoadedOnly: String { KitL10n.string("（仅含已加载评论）") }
+    public static var budgetCommentsNotLoaded: String { KitL10n.string("评论未加载，估算不完整") }
+    public static var previewEvidenceChanged: String { KitL10n.string("所选会话或来源已变化，请重新预览。") }
+    public static var sourceChangedReselect: String { KitL10n.string("来源已变化，请重新选择 Issue。") }
     private static func t(_ key: String) -> String { KitL10n.string(key) }
 
     // §5.2 意图
