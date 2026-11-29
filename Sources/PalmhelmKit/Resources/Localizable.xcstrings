@@ -12945,6 +12945,798 @@
         }
       },
       "shouldGenerateSymbols": false
+    },
+    "Issue、评论、模板或会话已变化，这条请求没有派发。请重新预览后再确认。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The issue, comments, template, or session changed, so this request wasn't dispatched. Preview again, then confirm."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Issue、评论、模板或会话已变化，这条请求没有派发。请重新预览后再确认。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这条请求已经受理过，回执已过期（超过 30 天）。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This request was already accepted. Its receipt has expired (over 30 days)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这条请求已经受理过，回执已过期（超过 30 天）。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这个 Issue 已被其他会话领取。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This issue is claimed by another session."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个 Issue 已被其他会话领取。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这个 Issue 已被「%@」领取。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This issue is claimed by “%@”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个 Issue 已被「%@」领取。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "领取状态已变化，请刷新后再试。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The claim changed. Refresh and try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "领取状态已变化，请刷新后再试。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "正在核对这个领取，请稍后再试。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This claim is already being checked. Try again shortly."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在核对这个领取，请稍后再试。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "找不到这个领取，可能已经释放。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This claim no longer exists. It may have been released."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到这个领取，可能已经释放。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "加上选中的评论后超过 8000 字符上限。请取消勾选部分评论或精简补充；不会自动截断。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With the selected comments, the text exceeds the 8,000-character limit. Deselect some comments or shorten your notes; nothing is truncated automatically."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加上选中的评论后超过 8000 字符上限。请取消勾选部分评论或精简补充；不会自动截断。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "意图": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intent"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "意图"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "实现": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Implement"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实现"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "分析": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyze"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分析"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "评审": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "评审"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "按 Issue 实现并验证": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Implement and verify the issue"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 Issue 实现并验证"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "只分析，不修改代码": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyze only; no code changes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只分析，不修改代码"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "只评审，不修改代码": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review only; no code changes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只评审，不修改代码"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "意图只写进任务要求，不限制会话的权限。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The intent goes into the task request; it doesn't limit what the session can do."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "意图只写进任务要求，不限制会话的权限。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "应用建议": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Suggestion"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用建议"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "完成后说明改动范围和验证结果。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When done, summarize what changed and how it was verified."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成后说明改动范围和验证结果。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "说明结论的依据，列出还需要确认的问题。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explain the evidence for your conclusions and list open questions."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "说明结论的依据，列出还需要确认的问题。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "按严重程度列出问题，并给出修改建议。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List the issues by severity, with suggested fixes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按严重程度列出问题，并给出修改建议。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这台 Bridge 还不支持意图、评论和领取，请升级 Bridge。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Bridge doesn't support intents, comments, or claims yet. Update the Bridge."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 Bridge 还不支持意图、评论和领取，请升级 Bridge。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "预览已过期": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview expired"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预览已过期"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "重新生成预览": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regenerate Preview"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新生成预览"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "补充已修改，下面的正文是旧的。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your notes changed; the text below is out of date."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "补充已修改，下面的正文是旧的。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "选中的评论已变化，下面的正文是旧的。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The selected comments changed; the text below is out of date."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选中的评论已变化，下面的正文是旧的。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "意图已变化，下面的正文是旧的。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The intent changed; the text below is out of date."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "意图已变化，下面的正文是旧的。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "执行会话已变化，下面的正文是旧的。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The session changed; the text below is out of date."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "执行会话已变化，下面的正文是旧的。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "Issue 已变化，下面的正文是旧的。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The issue changed; the text below is out of date."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Issue 已变化，下面的正文是旧的。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "模板语言已变化，下面的正文是旧的。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The template language changed; the text below is out of date."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模板语言已变化，下面的正文是旧的。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "内容已变化，下面的正文是旧的。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something changed; the text below is out of date."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内容已变化，下面的正文是旧的。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "加入任务正文": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to Task Text"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入任务正文"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已选 %lld 条评论加入正文": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comments added to text: %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已选 %lld 条评论加入正文"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "最多选 10 条评论。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can add up to 10 comments."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最多选 10 条评论。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这条评论不能加入正文。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This comment can't be added to the task text."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这条评论不能加入正文。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "补充与评论约 %lld / 8000 字符": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes and comments: about %lld / 8,000 characters"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "补充与评论约 %lld / 8000 字符"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "有一条结果不明的派发": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A dispatch has an unknown result"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有一条结果不明的派发"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "按原请求重新提交": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resubmit Original Request"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按原请求重新提交"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "重新提交会使用原请求和原编号；如果之前已受理，只会返回原来的结果。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resubmitting uses the original request and ID. If it was already accepted, you'll only get the original result."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新提交会使用原请求和原编号；如果之前已受理，只会返回原来的结果。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "无法确认上次派发是否已受理，请到会话里查看。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't confirm whether the last dispatch was accepted. Check the session."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确认上次派发是否已受理，请到会话里查看。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "Bridge 已拒绝这条请求。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Bridge refused this request."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bridge 已拒绝这条请求。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这条请求没有受理，内容已变化。请重新预览后再派发。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This request wasn't accepted because things changed. Preview again before dispatching."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这条请求没有受理，内容已变化。请重新预览后再派发。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "放弃这条提交": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard This Submission"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放弃这条提交"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "如果之前的请求仍在处理，放弃后再派发可能会重复。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the earlier request is still being processed, dispatching again after discarding may duplicate it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果之前的请求仍在处理，放弃后再派发可能会重复。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "选中的评论有更新，已移除 %lld 条，请重新勾选。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected comments changed. Removed: %lld. Select them again if needed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选中的评论有更新，已移除 %lld 条，请重新勾选。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
     }
   },
   "version": "1.0"

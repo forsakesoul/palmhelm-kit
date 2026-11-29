@@ -38,7 +38,7 @@ public enum IssueTaskReadFault: Equatable, Sendable {
         switch e {
         case .unsupported:
             return .legacyBridge
-        case let .http(_, code, reason):
+        case let .http(_, code, reason, _):
             if let reason, let fault = IssueTaskReadFault(githubReason: reason), fault != .other(code: reason) {
                 return fault
             }
@@ -538,5 +538,28 @@ public enum IssueTaskTargets {
         (t.repoMatch == true ? 0 : 1,
          t.lastDispatchedForRepo == nil ? 1 : 0,
          -(t.lastDispatchedForRepo ?? 0))
+    }
+}
+
+/// 评论预算（A2-plan2 §2.4，Q3）：本机只估算 UTF-16 用量作提示，以 Bridge 的 413 为准。估算不含模板与 Issue 正文。
+public enum IssueTaskBudget {
+    public static func estimate(instructions: String, selected: [IssueTaskComment]) -> Int {
+        IssueTaskRules.units(instructions) + selected.reduce(0) { $0 + IssueTaskRules.units($1.body) }
+    }
+
+    /// 超过上限的 80% 时提示（严格大于；恰好 80% 不提示）。
+    public static func nearLimit(_ units: Int, max: Int) -> Bool {
+        units * 5 > max * 4
+    }
+}
+
+/// 评论附件链接（A1-plan §3 ①，Bridge 的 `uploadRe`）：只认无参数的 GitHub 上传资源。
+/// 打开前核验：https、固定 host、规范路径（user-attachments/assets/<uuid>）、无 query、fragment、端口或用户信息。
+public enum IssueTaskAttachmentRules {
+    private static let pattern = #"^https://github\.com/user-attachments/assets/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"#
+
+    public static func openableURL(_ raw: String) -> URL? {
+        guard raw.range(of: pattern, options: .regularExpression) != nil else { return nil }
+        return URL(string: raw)
     }
 }

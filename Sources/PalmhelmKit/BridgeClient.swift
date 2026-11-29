@@ -474,9 +474,11 @@ public actor BridgeClient {
     }
 
     /// 撤销一个来源（Q7，DELETE）：必须带当前代次；sourceId 只接受 16 位小写十六进制。
-    public func issueTaskRemoveSource(sourceId: String, generation: Int64) async throws -> IssueTaskSourceResult {
+    public func issueTaskRemoveSource(sourceId: String, generation: String) async throws -> IssueTaskSourceResult {
         guard sourceId.count == 16, sourceId.allSatisfy({ "0123456789abcdef".contains($0) }) else { throw BridgeError.badURL }
-        return try await issueCall("DELETE", IssueTaskPath.githubSources + "/" + sourceId, query: [URLQueryItem(name: "generation", value: String(generation))])
+        // 代次必须是正十进制且规范（无前导零、无符号）；否则在发请求前拒绝。
+        guard let n = Int64(generation), n > 0, String(n) == generation else { throw BridgeError.badURL }
+        return try await issueCall("DELETE", IssueTaskPath.githubSources + "/" + sourceId, query: [URLQueryItem(name: "generation", value: generation)])
     }
 
     public func issueTaskDetail(sourceId: String, number: Int) async throws -> IssueTaskDetail {

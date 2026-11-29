@@ -106,7 +106,7 @@ import Testing
 
     @Test func removeSourceIsDeleteWithGeneration() async throws {
         Stub.body = Data(#"{"removed":true,"sourceGeneration":"8"}"#.utf8)
-        _ = try await Self.client().issueTaskRemoveSource(sourceId: Self.sid, generation: 7)
+        _ = try await Self.client().issueTaskRemoveSource(sourceId: Self.sid, generation: "7")
         #expect(Stub.last?.httpMethod == "DELETE")
         #expect(Stub.last?.url?.path == "/v1/issue-tasks/github/sources/\(Self.sid)")
         #expect(Self.query(Stub.last) == [URLQueryItem(name: "generation", value: "7")])
@@ -122,4 +122,21 @@ import Testing
             #expect(IssueTaskRules.sourceRemovalCopy(forCode: "source_changed") == "The source list changed. Refresh and try again.")
         }
     }
+
+    // K2a：removeSource 的 generation 原样透传；非规范十进制在发请求前拒绝（与 Stub 共享状态，故放在本串行 suite 内）。
+    // 16. removeSource：generation 原样透传；非规范十进制在发请求前拒绝。
+    @Test func removeSourceSendsGenerationAndRejectsNonCanonicalBeforeRequest() async throws {
+        Stub.last = nil
+        Stub.body = Data(#"{"removed":true,"sourceGeneration":"8"}"#.utf8)
+        _ = try await Self.client().issueTaskRemoveSource(sourceId: "0123456789abcdef", generation: "42")
+        #expect(Stub.last?.url?.query == "generation=42")
+        for bad in ["007", "+1", "0", "-3", "4x", ""] {
+            Stub.last = nil
+            await #expect(throws: BridgeError.badURL) {
+                _ = try await Self.client().issueTaskRemoveSource(sourceId: "0123456789abcdef", generation: bad)
+            }
+            #expect(Stub.last == nil, "非法代次不发请求：\(bad)")
+        }
+    }
+
 }
