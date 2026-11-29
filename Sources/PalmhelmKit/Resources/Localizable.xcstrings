@@ -812,6 +812,24 @@
       },
       "shouldGenerateSymbols": false
     },
+    "已停止这条任务的后续发送；以前的结果待确认。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Further sending of this task has stopped; earlier results are pending confirmation."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停止这条任务的后续发送；以前的结果待确认。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
     "第三方模型 · 5 小时": {
       "extractionState": "manual",
       "localizations": {
@@ -9755,6 +9773,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "已撤回，未发出。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "bridge.msg.inbox.withdraw_uncertain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Further sending of this task has stopped; earlier results are pending confirmation."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停止这条任务的后续发送；以前的结果待确认。"
           }
         }
       },

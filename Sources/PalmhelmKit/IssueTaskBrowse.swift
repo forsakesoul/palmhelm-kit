@@ -304,6 +304,8 @@ public typealias IssueTaskListRequest = IssueTaskPager<IssueTaskListItem>.Reques
 public struct IssueTaskIssueList: Equatable, Sendable {
     public private(set) var pager = IssueTaskPager<IssueTaskListItem>()
     public private(set) var viewerKnown = false
+    /// 来源是否为 v2 读取（由 options 的 readV2 决定，在 applyOptions 中设置；旧 Bridge 为 false）。
+    public var readV2 = false
 
     public init() {}
 
@@ -317,6 +319,14 @@ public struct IssueTaskIssueList: Equatable, Sendable {
     public mutating func next() -> IssueTaskListRequest? { pager.next() }
 
     public mutating func retry() -> IssueTaskListRequest? { pager.retry() }
+
+    /// v2 的分页元数据完整性：缺 hasMore、hasMore 时缺 nextPage、或 nextPage 不是下一页，都是无效回包。旧桥不校验。
+    public func metadataIsValid(_ p: IssueTaskListPage, for r: IssueTaskListRequest) -> Bool {
+        guard readV2 else { return true }
+        guard let more = p.hasMore else { return false }
+        if more { return p.nextPage == r.page + 1 }
+        return p.nextPage == nil || p.nextPage == r.page + 1   // 末页允许省略 nextPage
+    }
 
     /// 旧 Bridge 页上没有 hasMore（Q1）：hasMore = 页非空且页码小于 5。
     @discardableResult
@@ -751,8 +761,9 @@ public enum IssueTaskHistoryCopy {
 
     /// 页级提示：Bridge 标明本页只含手工记录（manualOnly），或未筛选且 gh 账号无法核验。
     public static func manualOnlyNotice(_ page: IssueTaskHistoryPage, options: IssueTaskOptions?, filtered: Bool) -> String? {
-        let unverified = !filtered && options?.github.viewerKnown == false
-        return page.manualOnly == true || unverified ? KitL10n.string("没能确认 gh 账号，只显示手工需求的记录。") : nil
+        // 服务端的 manualOnly 字段优先；只有旧 Bridge 不给该字段时才由本地的 viewerKnown 推断。
+        let manualOnly = page.manualOnly ?? (!filtered && options?.github.viewerKnown == false)
+        return manualOnly ? KitL10n.string("没能确认 gh 账号，只显示手工需求的记录。") : nil
     }
 
     /// 历史的固定文案（H6）：两端共用，避免各自造词。

@@ -205,18 +205,20 @@ public enum IssueTaskSubmitOutcome: Codable, Equatable, Sendable {
     case unknown
     /// options 404（旧 Bridge 已不支持），原请求无法收束。
     case legacyBridge
+    /// 本机门禁在发出请求之前拦下（勿扰、暂停、断线、只读等）：零请求、非终态、不能据此放弃。
+    case blocked(reason: String)
 
     public var isTerminal: Bool {
         switch self {
         case .accepted, .acceptedReceiptExpired, .staleRejected: return true
-        case .refused, .unknown, .legacyBridge: return false
+        case .refused, .unknown, .legacyBridge, .blocked: return false
         }
     }
 
     public var clearsDraft: Bool {
         switch self {
         case .accepted, .acceptedReceiptExpired: return true
-        case .staleRejected, .refused, .unknown, .legacyBridge: return false
+        case .staleRejected, .refused, .unknown, .legacyBridge, .blocked: return false
         }
     }
 }
@@ -227,9 +229,11 @@ extension IssueTaskFlow {
     public static func submitOutcome(_ result: Result<IssueTaskCreated, Error>) -> IssueTaskSubmitOutcome {
         switch result {
         case let .success(created):
+            // 异常 202（accepted 为假或 eventKey 为空）不当作受理。
+            guard created.accepted, !created.eventKey.isEmpty else { return .unknown }
             return .accepted(eventKey: created.eventKey)
         case let .failure(error):
-            if error is IssueTaskBlocked { return .unknown }
+            if let b = error as? IssueTaskBlocked { return .blocked(reason: b.reason) }
             guard let e = error as? IssueTaskError else { return .unknown }
             switch e {
             case .unsupported:
@@ -270,14 +274,14 @@ public struct IssueTaskPendingRecord: Codable, Equatable, Sendable {
         self.draftId = draftId; self.createdAt = createdAt; self.request = request; self.lastOutcome = lastOutcome
     }
 
-    /// 记录一次重投的结果（只保留最近一次）。
+    /// 记录一次重投的结果（只保留最近一次）。`.blocked` 是确定的零发送，不属于「最近一次重投的答复」，调用方不得记录它。
     public mutating func record(_ outcome: IssueTaskSubmitOutcome) { lastOutcome = outcome }
 
     /// 「放弃这条提交」可见：最近一次拿到了 Bridge 的确定答复（refused 或 legacyBridge）。`.unknown` 或从未重投时不可见。
     public var canDiscard: Bool {
         switch lastOutcome {
         case .refused, .legacyBridge: return true
-        case .accepted, .acceptedReceiptExpired, .staleRejected, .unknown, .none: return false
+        case .accepted, .acceptedReceiptExpired, .staleRejected, .unknown, .blocked, .none: return false
         }
     }
 

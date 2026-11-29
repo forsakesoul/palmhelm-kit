@@ -44,6 +44,7 @@ import Testing
         #expect(z("native.unknown.generic", ["target": .text("t")]) == "[t] 这条命令的状态未知，已暂停该目标，未自动重发。确认后可发「重置占用 项目名」。")
         #expect(z("routing.expired", ["target": .text("t")]) == "[t] 接续确认已过期，原消息未执行，请重新发送。")
         #expect(z("inbox.withdrawn", [:]) == "已撤回，未发出。")
+        #expect(z("inbox.withdraw_uncertain", [:]) == "已停止这条任务的后续发送；以前的结果待确认。")
     }
 
     @Test func englishStatesKeepTheirConsequences() {

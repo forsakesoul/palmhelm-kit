@@ -132,7 +132,9 @@ public final class IssueTaskBrowseController {
     /// 清空浏览内容：浏览代次加一（在途结果作废），详情与评论一并失效。
     private func resetBrowse() {
         browseRevision += 1
+        let v2 = browse.readV2   // 换来源重建列表时保留 readV2，否则 v2 的分页校验会失效。
         browse = IssueTaskIssueList()
+        browse.readV2 = v2
         if !labelCounts.isEmpty { labelCounts = [] }
         closeDetail()
         linkNote = nil
@@ -146,6 +148,7 @@ public final class IssueTaskBrowseController {
 
     /// 应用新选项：撤源、无 GitHub 或旧 Bridge 时收敛状态，并解除冻结。
     public func applyOptions(_ new: IssueTaskOptions) {
+        browse.readV2 = new.github.readV2
         optionsViewerKnown = new.github.viewerKnown
         if !new.github.readV2 { browseState = .open }
         let allowed = Set(new.sources.map(\.sourceId))
@@ -210,6 +213,11 @@ public final class IssueTaskBrowseController {
             let page = try await transport.issueTaskList(sourceId: ticket.sourceId, state: ticket.state, page: request.page)
             guard listTicket() == ticket else { return }
             let oldItems = browse.pager.items
+            guard browse.metadataIsValid(page, for: request) else {
+                // 单一可重试的列表故障：保留已收页，retryList() 只重试原页；这不是证据失效，不调用 reportInvalidEvidence。
+                _ = browse.fail(.other(code: "bad_page"), for: request)
+                return
+            }
             guard browse.accept(page, for: request) else { return }
             if browse.pager.items != oldItems {
                 let next = IssueTaskLabels.aggregate(browse.pager.items)

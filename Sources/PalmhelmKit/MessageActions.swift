@@ -231,6 +231,8 @@ public enum SendTimingCopy {
         return ProgressState(rawValue: state)?.label ?? state
     }
     public static var withdrawn: String { CommandCopy.text(.withdrawn) }
+    /// 撤回遇到不确定命令：已暂停、结果待确认（与 Bridge 的 inbox.withdraw_uncertain 原文逐字一致）。
+    public static var withdrawUncertain: String { KitL10n.string("已停止这条任务的后续发送；以前的结果待确认。") }
     public static var notWithdrawable: String { KitL10n.string("这条消息已开始处理，无法撤回") }
     public static var notPromotable: String { KitL10n.string("这条补充不能改为立即插入") }
     public static var readOnly: String { KitL10n.string("此设备为只读，不能发送或撤回") }
@@ -258,7 +260,8 @@ public enum SendTimingCopy {
         }
     }
 
-    public static func text(for error: MessageActionError, sendNow: Bool = false) -> String {
+    public static func text(for error: MessageActionError, sendNow: Bool = false, withdraw: Bool = false) -> String {
+        if withdraw, case .conflict(state: "paused") = error { return withdrawUncertain }
         if sendNow, case let .steerUnavailable(reason) = error, let text = sendNowText(for: reason) { return text }
         return insertText(for: error)
     }
