@@ -268,13 +268,18 @@ APNs token is 64 hexadecimal characters (Kit accepts lowercase; server normalize
 
 These are optional endpoints. A 404 from the **options endpoint** indicates unsupported for Kit; a 404 for a specific issue is not the same signal.
 
+Read-path additions: `github.readV2Supported` is the capability probe (missing means an older Bridge). The fifth page always reports `hasMore: false`, so a client must treat page 5 as the cap rather than the end of the list. A 409 `source_changed` on comments means reload from the first page. `recommendFor` is valid only when it equals the `sourceId` the client requested.
+
 | Route | Shape |
 | --- | --- |
-| GET `/v1/issue-tasks/options` | `{createSupported,dispatchEnabled,github:{available,reason?,createSupported},sources:[{sourceId,repo}],targets:[{targetId,label,destinationVersion?,reason?,labelPlaceholder?}],maxPromptUnits,templateLanguages?}` |
-| GET `/v1/issue-tasks/github/issues?sourceId=...&page=1` | `{items:[{number,title,state,updatedAt,url,titlePlaceholder?}],page}` |
-| GET `/v1/issue-tasks/github/issues/{sourceId}/{number}` | `{number,title,state,updatedAt,url,body,sourceVersion,titlePlaceholder?,bodyPlaceholder?}` |
+| GET `/v1/issue-tasks/options?recheck=1&sourceId=...&discover=1` | `{createSupported,dispatchEnabled,github:{available,reason?,createSupported,sourceManagementSupported?,canManageSources?,viewerKnown?,readV2Supported?,discoveredRepos?},sources:[{sourceId,repo}],recommendFor?,targets:[{targetId,label,destinationVersion?,reason?,labelPlaceholder?,displayName,displayNamePlaceholder?,engine?,pane?,repoMatch?,lastDispatchedForRepo?}],maxPromptUnits,templateLanguages?}`; `repoMatch` and `lastDispatchedForRepo` (UTC ms or null) appear only when `recommendFor` is present |
+| GET `/v1/issue-tasks/github/issues?sourceId=...&page=1&state=open\|closed` | `{items:[{number,title,state,updatedAt,url,titlePlaceholder?,labels?,createdByViewer?,assignedToViewer?}],page,viewerKnown?,hasMore?,nextPage?}` |
+| GET `/v1/issue-tasks/github/issues/{sourceId}/{number}` | `{number,title,state,updatedAt,url,body,sourceVersion,titlePlaceholder?,bodyPlaceholder?,labels?,createdByViewer?,assignedToViewer?}` |
+| GET `/v1/issue-tasks/github/issues/{sourceId}/{number}/comments?cursor=...` | `{items:[{id,author,body,createdAt,updatedAt,url?,attachments:[{url}],selectable,placeholder?}],hasMore,nextCursor?}`; `placeholder` is `sensitive`, `unavailable` or `too_large` |
 | POST `/v1/issue-tasks/preview` | control; request below; returns `{text,textDigest,destinationVersion,sourceVersion?}` |
 | POST `/v1/issue-tasks` | control; same request plus clientMsgId/textDigest;202 `{accepted,eventKey}` |
+| POST `/v1/issue-tasks/github/sources` | control; body `{"repo":"owner/repo"}`; returns `{source:{sourceId,repo,generation},sourceGeneration}`; a device without source management gets `github_source_management_required` |
+| DELETE `/v1/issue-tasks/github/sources/{sourceId}?generation=N` | control; returns `{removed,sourceGeneration}`; a stale generation gets `source_changed` |
 
 Preview request: `{targetId,destinationVersion,source,instructions?,ackClosed?,templateLanguage?}`. Source is `{kind:"github",sourceId,number,version}` or `{kind:"manual",title,description?,referenceUrl?}`. Source/destination versions are opaque. Copy versions and digest from fresh options/detail/preview, not from display names. Manual title must be nonempty, single-line, at most 200 units; use maxPromptUnits for the complete server-built prompt. A reference URL is restricted to a canonical HTTPS GitHub issue URL. Source placeholders are display-only, not deployable content.
 

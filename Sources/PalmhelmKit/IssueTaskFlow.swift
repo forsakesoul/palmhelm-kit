@@ -9,6 +9,25 @@ public protocol IssueTaskTransport: Sendable {
     func issueTaskDetail(sourceId: String, number: Int) async throws -> IssueTaskDetail
     func issueTaskPreview(_ request: IssueTaskRequest) async throws -> IssueTaskPreview
     func issueTaskCreate(_ request: IssueTaskRequest) async throws -> IssueTaskCreated
+    /// 以下三个方法为 #160 Kit 第一部分新增；协议扩展给出默认实现，只实现旧 5 个方法的测试替身无需修改。
+    func issueTaskOptions(_ query: IssueTaskOptionsQuery) async throws -> IssueTaskOptions
+    func issueTaskList(sourceId: String, state: IssueTaskIssueState, page: Int) async throws -> IssueTaskListPage
+    func issueTaskComments(sourceId: String, number: Int, cursor: String?) async throws -> IssueTaskCommentPage
+}
+
+public extension IssueTaskTransport {
+    /// 旧实现只支持默认请求：其余一律按旧 Bridge 处理。
+    func issueTaskOptions(_ query: IssueTaskOptionsQuery) async throws -> IssueTaskOptions {
+        guard query == IssueTaskOptionsQuery() else { throw IssueTaskError.unsupported }
+        return try await issueTaskOptions()
+    }
+    func issueTaskList(sourceId: String, state: IssueTaskIssueState, page: Int) async throws -> IssueTaskListPage {
+        guard state == .open else { throw IssueTaskError.unsupported }
+        return try await issueTaskList(sourceId: sourceId, page: page)
+    }
+    func issueTaskComments(sourceId: String, number: Int, cursor: String?) async throws -> IssueTaskCommentPage {
+        throw IssueTaskError.unsupported
+    }
 }
 
 extension BridgeClient: IssueTaskTransport {}
@@ -49,7 +68,7 @@ public enum IssueTaskFlow {
         guard let e = error as? IssueTaskError else { return .unknown }
         switch e {
         case .unsupported: return .legacyBridge
-        case let .http(_, code): return .refused(code: code, recovery: recovery(for: code))
+        case let .http(_, code, _): return .refused(code: code, recovery: recovery(for: code))
         }
     }
 
