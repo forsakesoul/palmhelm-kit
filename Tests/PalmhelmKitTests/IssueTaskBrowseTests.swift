@@ -481,6 +481,12 @@ import Testing
         await #expect(throws: IssueTaskError.unsupported) {
             _ = try await t.issueTaskComments(sourceId: "x", number: 1, cursor: nil)
         }
+        await #expect(throws: IssueTaskError.unsupported) {
+            _ = try await t.addSource(repo: "octo/handoff")
+        }
+        await #expect(throws: IssueTaskError.unsupported) {
+            _ = try await t.removeSource(sourceId: "0123456789abcdef", generation: "1")
+        }
     }
 
     @Test func badSourceIdRejectedBeforeRequest() async throws {

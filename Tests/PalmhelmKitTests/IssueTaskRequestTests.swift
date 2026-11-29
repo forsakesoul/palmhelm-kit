@@ -112,6 +112,25 @@ import Testing
         #expect(Self.query(Stub.last) == [URLQueryItem(name: "generation", value: "7")])
     }
 
+    // Kit O1-018：经 IssueTaskTransport 协议调用时，addSource/removeSource 转调到同一条 POST/DELETE 请求。
+    @Test func transportSourceWritesForwardToBridgeRequests() async throws {
+        let t: IssueTaskTransport = Self.client()
+        Stub.last = nil
+        Stub.body = Data(#"{"source":{"sourceId":"0123456789abcdef","repo":"octo/handoff","generation":"7"},"sourceGeneration":"7"}"#.utf8)
+        _ = try await t.addSource(repo: "octo/handoff")
+        #expect(Stub.last?.httpMethod == "POST")
+        #expect(Stub.last?.url?.path == "/v1/issue-tasks/github/sources")
+        let body = try JSONSerialization.jsonObject(with: Stub.lastBody ?? Data()) as? [String: String]
+        #expect(body == ["repo": "octo/handoff"])
+
+        Stub.last = nil
+        Stub.body = Data(#"{"removed":true,"sourceGeneration":"8"}"#.utf8)
+        _ = try await t.removeSource(sourceId: Self.sid, generation: "7")
+        #expect(Stub.last?.httpMethod == "DELETE")
+        #expect(Stub.last?.url?.path == "/v1/issue-tasks/github/sources/\(Self.sid)")
+        #expect(Self.query(Stub.last) == [URLQueryItem(name: "generation", value: "7")])
+    }
+
     @Test func sourceRemovalAndManagementCopy() {
         KitL10n.$locale.withValue(Self.zh) {
             #expect(IssueTaskRules.copy(forCode: "github_source_management_required") == "这台设备还不能管理 GitHub 来源。")
