@@ -78,6 +78,9 @@ public struct IssueTaskNotice: Equatable, Sendable {
 // MARK: - 文案
 
 public enum IssueTaskCopy {
+    public static var browseIssues: String { KitL10n.string("浏览 Issue") }
+    public static var revealFallback: String { KitL10n.string("已打开原会话，暂未定位到这条任务，记录可能还在同步。") }
+    public static var badPage: String { KitL10n.string("Bridge 返回的分页信息不完整，请重试。") }
     private static func t(_ key: String) -> String { KitL10n.string(key) }
 
     /// 读取故障的标题、说明与动作。`canManageSources` 决定「没有可读取的仓库」能否给出允许读取。
@@ -128,7 +131,9 @@ public enum IssueTaskCopy {
             return IssueTaskNotice(title: IssueTaskRules.copy(forCode: "shutting_down"), detail: "", action: nil, command: nil)
         case .network:
             return IssueTaskNotice(title: t("没能读取"), detail: t("请检查与 Mac 的连接后重试。已加载的内容仍可用。"), action: .retry, command: nil)
-        case .other:
+        case let .other(code):
+            // bad_page：分页信息无效，给专门文案（K8 的 metadataIsValid 失败路径）。
+            if code == "bad_page" { return IssueTaskNotice(title: IssueTaskCopy.badPage, detail: "", action: .retry, command: nil) }
             return IssueTaskNotice(title: t("读取失败"), detail: t("请稍后重试。"), action: .retry, command: nil)
         }
     }
@@ -632,6 +637,8 @@ public struct IssueTaskClaimActions: Equatable, Sendable {
 }
 
 public enum IssueTaskClaimCopy {
+    public static var holderUnverifiable: String { KitL10n.string("领取的会话身份无法核验，请先到详情核对领取。") }
+    public static var targetUnavailableReselect: String { KitL10n.string("当前会话不可用，请重新选择。") }
     public static func stateLabel(_ s: IssueTaskClaimState) -> String {
         switch s {
         case .holding: KitL10n.string("持有中")
