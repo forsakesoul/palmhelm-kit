@@ -420,6 +420,7 @@ import Testing
             "https://u@github.com/user-attachments/assets/0123abcd-0123-4567-89ab-0123456789ab",
             "https://evil.example/user-attachments/assets/0123abcd-0123-4567-89ab-0123456789ab",
             "https://github.com/user-attachments/assets/not-a-uuid",
+            "https://github.com/user-attachments/assets/0123ABCD-0123-4567-89ab-0123456789ab",
         ]
         for raw in bad { #expect(IssueTaskAttachmentRules.openableURL(raw) == nil, "\(raw)") }
     }
