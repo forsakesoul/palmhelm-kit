@@ -495,6 +495,30 @@ public actor BridgeClient {
         try await issueCall("POST", IssueTaskPath.create, body: try JSONEncoder().encode(request))
     }
 
+    /// 核对领取（K2b）：claimId 与 generation 先在本地校验，不合法则不发请求。无 manage 的 control 可核对。
+    public func issueTaskClaimCheck(claimId: String, generation: String) async throws -> IssueTaskClaimResult {
+        guard IssueTaskClaimBody.validClaimId(claimId), IssueTaskClaimBody.validGeneration(generation) else { throw BridgeError.badURL }
+        return try await issueCall("POST", IssueTaskPath.claimCheck(claimId), body: IssueTaskClaimBody.check(generation: generation))
+    }
+
+    /// 释放领取（K2b）：只在用户二次确认之后调用；confirmed 恒为 true。
+    public func issueTaskClaimRelease(claimId: String, generation: String) async throws -> IssueTaskClaimResult {
+        guard IssueTaskClaimBody.validClaimId(claimId), IssueTaskClaimBody.validGeneration(generation) else { throw BridgeError.badURL }
+        return try await issueCall("POST", IssueTaskPath.claimRelease(claimId), body: IssueTaskClaimBody.release(generation: generation))
+    }
+
+    /// 派发历史（K2b，B4）：limit 为默认值 20 时不附加；sourceId 先按 16 位小写 hex 校验；cursor 原样编码。
+    public func issueTaskHistory(_ q: IssueTaskHistoryQuery, cursor: String?) async throws -> IssueTaskHistoryPage {
+        var query: [URLQueryItem] = []
+        if q.limit != 20 { query.append(URLQueryItem(name: "limit", value: String(q.limit))) }
+        if let sid = q.sourceId {
+            guard sid.count == 16, sid.allSatisfy({ "0123456789abcdef".contains($0) }) else { throw BridgeError.badURL }
+            query.append(URLQueryItem(name: "sourceId", value: sid))
+        }
+        if let cursor { query.append(URLQueryItem(name: "cursor", value: cursor)) }
+        return try await issueCall("GET", IssueTaskPath.history, query: query)
+    }
+
     private func issueCall<T: Decodable>(_ method: String, _ path: String, query: [URLQueryItem] = [], body: Data? = nil, optionsRoute: Bool = false) async throws -> T {
         var request = URLRequest(url: try endpoint.url(path, query: query))
         request.httpMethod = method

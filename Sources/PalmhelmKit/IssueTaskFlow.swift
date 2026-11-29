@@ -13,9 +13,23 @@ public protocol IssueTaskTransport: Sendable {
     func issueTaskOptions(_ query: IssueTaskOptionsQuery) async throws -> IssueTaskOptions
     func issueTaskList(sourceId: String, state: IssueTaskIssueState, page: Int) async throws -> IssueTaskListPage
     func issueTaskComments(sourceId: String, number: Int, cursor: String?) async throws -> IssueTaskCommentPage
+    /// K2b：领取写请求与历史读取；旧实现不支持时按 unsupported 处理。
+    func issueTaskClaimCheck(claimId: String, generation: String) async throws -> IssueTaskClaimResult
+    func issueTaskClaimRelease(claimId: String, generation: String) async throws -> IssueTaskClaimResult
+    func issueTaskHistory(_ query: IssueTaskHistoryQuery, cursor: String?) async throws -> IssueTaskHistoryPage
 }
 
 public extension IssueTaskTransport {
+    func issueTaskClaimCheck(claimId: String, generation: String) async throws -> IssueTaskClaimResult {
+        throw IssueTaskError.unsupported
+    }
+    func issueTaskClaimRelease(claimId: String, generation: String) async throws -> IssueTaskClaimResult {
+        throw IssueTaskError.unsupported
+    }
+    func issueTaskHistory(_ query: IssueTaskHistoryQuery, cursor: String?) async throws -> IssueTaskHistoryPage {
+        throw IssueTaskError.unsupported
+    }
+
     /// 旧实现只支持默认请求：其余一律按旧 Bridge 处理。
     func issueTaskOptions(_ query: IssueTaskOptionsQuery) async throws -> IssueTaskOptions {
         guard query == IssueTaskOptionsQuery() else { throw IssueTaskError.unsupported }
@@ -120,6 +134,39 @@ public struct IssueTaskSelectionGate: Sendable {
     }
     /// 只有最新选择的结果才采纳；更早发起的结果一律丢弃。
     public func isLatest(_ sequence: Int) -> Bool { sequence == latest }
+}
+
+/// 领取写请求（check / release）的结论（A2-plan2b §2.3）。
+public enum IssueTaskClaimOutcome: Equatable, Sendable {
+    case released(cancelled: Int, mayStillRun: Bool)
+    /// 核对后仍持有；缺 status 时按 unknown 处理。
+    case stillHeld(state: IssueTaskClaimState, lastCheckedAt: Int64?)
+    case refused(code: String?)
+    /// 网络失败或结果不明：不自动重试，刷新详情后由用户决定。
+    case unknown
+}
+
+extension IssueTaskFlow {
+    public static func claimOutcome(_ result: Result<IssueTaskClaimResult, Error>) -> IssueTaskClaimOutcome {
+        switch result {
+        case let .success(r) where r.released:
+            return .released(cancelled: r.cancelledCount, mayStillRun: r.mayStillRun)
+        case let .success(r):
+            let state = r.status.map { IssueTaskClaimState(rawValue: $0) ?? .unknown } ?? .unknown
+            return .stillHeld(state: state, lastCheckedAt: r.lastCheckedAt)
+        case let .failure(error):
+            // 旧 Bridge 没有领取路由：给出升级提示，而不是「结果不明」。
+            if let e = error as? IssueTaskError, e.isUnsupportedBridge { return .refused(code: "bridge_unsupported") }
+            guard let e = error as? IssueTaskError, case let .http(_, code, _, _) = e else { return .unknown }
+            return .refused(code: code)
+        }
+    }
+
+    /// 除停机与 busy 外，领取写请求的任何结果都刷新详情：卡片以服务端为准，不在本机推演。
+    public static func claimRefreshesDetail(_ outcome: IssueTaskClaimOutcome) -> Bool {
+        if case let .refused(code) = outcome { return code != "shutting_down" && code != "busy" }
+        return true
+    }
 }
 
 extension IssueTaskFlow {

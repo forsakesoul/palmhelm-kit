@@ -205,9 +205,9 @@ public enum IssueTaskCopy {
 
 // MARK: - 分页（列表与评论共用一个实现）
 
-/// 分页状态机：同一时间只有一个在途请求；换 key 或 start 会令牌加一，旧结果全部作废。最多 5 页。
+/// 分页状态机：同一时间只有一个在途请求；换 key 或 start 会令牌加一，旧结果全部作废。默认最多 5 页（历史分页由调用方放宽）。
 public struct IssueTaskPager<Item: Identifiable & Equatable & Sendable>: Equatable, Sendable where Item.ID: Hashable & Sendable {
-    public static var maxPages: Int { 5 }
+    public let maxPages: Int
     public enum Phase: Equatable, Sendable { case idle, loading, failed(IssueTaskReadFault), end, capped }
     public struct Request: Equatable, Sendable {
         public let key: String
@@ -224,7 +224,7 @@ public struct IssueTaskPager<Item: Identifiable & Equatable & Sendable>: Equatab
     private var nextCursor: String?
     private var lastRequest: Request?
 
-    public init() {}
+    public init(maxPages: Int = 5) { self.maxPages = maxPages }
 
     /// 换仓库、状态、Issue 或授权时调用：清空条目，令牌 +1（在途结果作废），返回第 1 页的请求。
     public mutating func start(key: String) -> Request {
@@ -241,7 +241,7 @@ public struct IssueTaskPager<Item: Identifiable & Equatable & Sendable>: Equatab
 
     /// 只在 idle 且还有下一页时返回请求；在途期间返回 nil，保证同一时间只有一个请求。
     public mutating func next() -> Request? {
-        guard phase == .idle, let key, pagesLoaded < Self.maxPages else { return nil }
+        guard phase == .idle, let key, pagesLoaded < maxPages else { return nil }
         let r = Request(key: key, token: token, page: pagesLoaded + 1, cursor: nextCursor)
         lastRequest = r
         phase = .loading
@@ -268,9 +268,9 @@ public struct IssueTaskPager<Item: Identifiable & Equatable & Sendable>: Equatab
         pagesLoaded = r.page
         self.nextCursor = nextCursor
         lastRequest = nil
-        if hasMore && pagesLoaded < Self.maxPages {
+        if hasMore && pagesLoaded < maxPages {
             phase = .idle
-        } else if pagesLoaded >= Self.maxPages {
+        } else if pagesLoaded >= maxPages {
             phase = .capped
         } else {
             phase = .end
@@ -321,7 +321,7 @@ public struct IssueTaskIssueList: Equatable, Sendable {
     /// 旧 Bridge 页上没有 hasMore（Q1）：hasMore = 页非空且页码小于 5。
     @discardableResult
     public mutating func accept(_ p: IssueTaskListPage, for r: IssueTaskListRequest) -> Bool {
-        let more = p.hasMore ?? (!p.items.isEmpty && r.page < IssueTaskPager<IssueTaskListItem>.maxPages)
+        let more = p.hasMore ?? (!p.items.isEmpty && r.page < pager.maxPages)
         guard pager.accept(p.items, hasMore: more, nextCursor: nil, for: r) else { return false }
         viewerKnown = p.viewerKnown ?? false
         return true
@@ -471,7 +471,7 @@ public extension IssueTaskLocator {
 
 // MARK: - 推荐分组与同名区分
 
-public enum IssueTaskRecommendReason: Equatable, Sendable { case sameRepo, lastDispatched }
+public enum IssueTaskRecommendReason: Equatable, Sendable { case sameRepo, lastDispatched, claimHolder }
 
 public struct IssueTaskTargetRow: Equatable, Sendable, Identifiable {
     public let target: IssueTaskTarget
@@ -480,6 +480,8 @@ public struct IssueTaskTargetRow: Equatable, Sendable, Identifiable {
     /// 同名时为「引擎 · 窗格 x」（两项都缺失则 nil）。
     public let detail: String?
     public let reasons: [IssueTaskRecommendReason]
+    /// 因 Issue 已被领取而置灰时的原因（K2b）；nil 表示可选。
+    public var blockedReason: String? = nil
 }
 
 public struct IssueTaskTargetGroups: Equatable, Sendable {
@@ -490,7 +492,8 @@ public struct IssueTaskTargetGroups: Equatable, Sendable {
 
 public enum IssueTaskTargets {
     /// requestedSourceId 必须与 options.recommendFor 相同，推荐才生效；否则 recommended 为空，可用目标全部进 others。
-    public static func group(_ o: IssueTaskOptions, requestedSourceId: String?) -> IssueTaskTargetGroups {
+    /// claim 只在详情读取成功且卡片为 `.claimed` 时传入；此时非持有者的可用目标全部置灰（K2b，Q2）。
+    public static func group(_ o: IssueTaskOptions, requestedSourceId: String?, claim: IssueTaskClaim? = nil) -> IssueTaskTargetGroups {
         let recommendValid = requestedSourceId != nil && o.recommendFor == requestedSourceId
 
         var titleCounts: [String: Int] = [:]
@@ -528,9 +531,46 @@ public enum IssueTaskTargets {
         let recommendedIds = Set(recommendedTargets.map(\.targetId))
         let others = usable.filter { !recommendedIds.contains($0.targetId) }
         let unavailable = o.targets.filter { !$0.usable }
-        return IssueTaskTargetGroups(recommended: recommendedTargets.map(row),
-                                     others: others.map(row),
-                                     unavailable: unavailable.map(row))
+        let base = IssueTaskTargetGroups(recommended: recommendedTargets.map(row),
+                                         others: others.map(row),
+                                         unavailable: unavailable.map(row))
+        guard let claim else { return base }
+        return applyClaim(claim, to: base, options: o)
+    }
+
+    /// 领取态：持有者留在原组（推荐组里加「领取中」理由）；其余可用目标全部置灰并排在原不可用目标之前。
+    /// claim 缺 targetId（B3 契约不该出现）时，所有可用目标都置灰。
+    private static func applyClaim(_ claim: IssueTaskClaim, to base: IssueTaskTargetGroups, options o: IssueTaskOptions) -> IssueTaskTargetGroups {
+        let holder = claim.targetId
+        var moved: [IssueTaskTargetRow] = []
+        func keep(_ rows: [IssueTaskTargetRow], recommended: Bool) -> [IssueTaskTargetRow] {
+            rows.compactMap { r in
+                if let holder, r.id == holder {
+                    return recommended ? withHolderReason(r) : r
+                }
+                var blocked = r
+                blocked.blockedReason = holder == nil ? IssueTaskClaimCopy.blockedNoHolder : IssueTaskClaimCopy.blockedByOther
+                moved.append(blocked)
+                return nil
+            }
+        }
+        let recommended = keep(base.recommended, recommended: true)
+        let others = keep(base.others, recommended: false)
+        return IssueTaskTargetGroups(recommended: recommended, others: others,
+                                     unavailable: moved + base.unavailable)
+    }
+
+    private static func withHolderReason(_ r: IssueTaskTargetRow) -> IssueTaskTargetRow {
+        IssueTaskTargetRow(target: r.target, title: r.title, detail: r.detail,
+                           reasons: [.claimHolder] + r.reasons)
+    }
+
+    /// 锁定会话（从会话「⋯」进入）时：锁定目标不是持有者，给出阻断原因（派发会被 Bridge 以 issue_claimed 拒绝）。
+    public static func lockedTargetBlocked(_ lockedTargetId: String, claim: IssueTaskClaim?, options: IssueTaskOptions?) -> String? {
+        guard let claim else { return nil }
+        guard let holder = claim.targetId else { return IssueTaskClaimCopy.blockedNoHolder }
+        if holder == lockedTargetId { return nil }
+        return IssueTaskClaimCopy.lockedBlocked(holder: IssueTaskClaimCopy.holderName(claim: claim, options: options))
     }
 
     /// 同一仓库优先，其次有派发时刻；时刻新者在前，时刻缺失者最后。
@@ -538,6 +578,230 @@ public enum IssueTaskTargets {
         (t.repoMatch == true ? 0 : 1,
          t.lastDispatchedForRepo == nil ? 1 : 0,
          -(t.lastDispatchedForRepo ?? 0))
+    }
+}
+
+// MARK: - K2b 领取：卡片、动作与文案
+
+/// 详情里的领取卡（A2-plan2b §2.4）。能力位或 claimHistoryKnown 缺失时只能是 `.unsupported`，绝不显示「未领取」。
+public enum IssueTaskClaimCard: Equatable, Sendable {
+    case unsupported
+    case historyUnknown
+    case unclaimed
+    case claimed(IssueTaskClaim)
+
+    public static func make(options: IssueTaskOptions?, detail: IssueTaskDetail?) -> IssueTaskClaimCard {
+        guard IssueTaskRules.claimsSupported(options), let known = detail?.claimHistoryKnown else { return .unsupported }
+        if let claim = detail?.claim { return .claimed(claim) }
+        return known ? .unclaimed : .historyUnknown
+    }
+}
+
+/// 领取卡上可用的动作。只有 `.claimed` 才可能有动作；只读设备两项都为假。
+public struct IssueTaskClaimActions: Equatable, Sendable {
+    public enum Emphasis: Equatable, Sendable { case check, release }
+    public let canCheck: Bool
+    public let canRelease: Bool
+    public let emphasize: Emphasis?
+
+    /// macLocal：Mac 本机（经 Hook 路由）；control/paused：设备权限；canManageSources：options.github.canManageSources。
+    public static func make(card: IssueTaskClaimCard, issueClosed: Bool, macLocal: Bool, control: Bool, paused: Bool, canManageSources: Bool) -> IssueTaskClaimActions {
+        guard case let .claimed(claim) = card else {
+            return IssueTaskClaimActions(canCheck: false, canRelease: false, emphasize: nil)
+        }
+        let canCheck = macLocal || (control && !paused)
+        let canRelease = macLocal || (control && !paused && canManageSources)
+        var emphasize: Emphasis?
+        if issueClosed && canCheck {
+            emphasize = .check
+        } else if claim.state == .targetInvalid && canRelease {
+            emphasize = .release
+        }
+        return IssueTaskClaimActions(canCheck: canCheck, canRelease: canRelease, emphasize: emphasize)
+    }
+}
+
+public enum IssueTaskClaimCopy {
+    public static func stateLabel(_ s: IssueTaskClaimState) -> String {
+        switch s {
+        case .holding: KitL10n.string("持有中")
+        case .needsCheck: KitL10n.string("待核对")
+        case .targetInvalid: KitL10n.string("会话已失效")
+        case .unknown: KitL10n.string("状态未知")
+        }
+    }
+
+    /// 持有者名称：先用 options 里同 targetId 那一行的显示名（与②一致），再用 holderLabel；都没有时为 nil（显示「另一个会话」）。
+    public static func holderName(claim: IssueTaskClaim, options: IssueTaskOptions?) -> String? {
+        if let tid = claim.targetId, let t = options?.targets.first(where: { $0.targetId == tid }) { return t.displayTitle }
+        if let h = claim.holderLabel, !h.isEmpty { return h }
+        return nil
+    }
+
+    public static func claimedLine(_ claim: IssueTaskClaim, options: IssueTaskOptions?) -> String {
+        guard let name = holderName(claim: claim, options: options) else { return KitL10n.string("由另一个会话领取") }
+        return KitL10n.format("由「%@」领取", name)
+    }
+
+    public static func checkedLine(_ ms: Int64?) -> String? {
+        guard let ms else { return nil }
+        return KitL10n.format("上次核对 %@", KitL10n.formatted(Date(timeIntervalSince1970: Double(ms) / 1000), date: .abbreviated, time: .shortened))
+    }
+
+    public static func outcome(_ o: IssueTaskClaimOutcome) -> String {
+        switch o {
+        case let .released(cancelled, mayStillRun):
+            var text = cancelled > 0
+                ? KitL10n.format("已释放领取，取消了 %lld 条未发出的排队任务。", cancelled)
+                : KitL10n.string("已释放领取。")
+            if mayStillRun { text += " " + KitL10n.string("有任务已发出或结果不明，旧会话可能仍在处理。") }
+            return text
+        case .stillHeld:
+            return KitL10n.string("已核对，领取仍保留。")
+        case let .refused(code):
+            return IssueTaskRules.claimCopy(forCode: code ?? "")
+        case .unknown:
+            return KitL10n.string("没能确认结果，请刷新后查看。")
+        }
+    }
+
+    public static var blockedNoHolder: String { KitL10n.string("这个 Issue 已被领取") }
+    public static var blockedByOther: String { KitL10n.string("这个 Issue 已被其他会话领取。") }
+    public static func lockedBlocked(holder: String?) -> String {
+        guard let holder else { return KitL10n.string("这个 Issue 已被其他会话领取，只能派给它。") }
+        return KitL10n.format("这个 Issue 已被「%@」领取，只能派给它。", holder)
+    }
+    public static var releaseConfirmTitle: String { KitL10n.string("释放这个 Issue 的领取？") }
+    public static var releaseConfirmBody: String {
+        KitL10n.string("释放后其他会话可以领取它。已发出或结果不明的任务不会被撤回，旧会话可能仍在处理。")
+    }
+    public static var closedWithCheck: String { KitL10n.string("GitHub 上已关闭，核对后会释放领取。") }
+    public static var closedReadOnly: String { KitL10n.string("GitHub 上已关闭。可以在 Mac 或可控设备上核对领取。") }
+    public static var reopenNote: String { KitL10n.string("重新打开后不会自动领取；旧会话可能还在处理之前的任务。") }
+    public static var unsupportedBridge: String { KitL10n.string("这台 Bridge 还不支持领取，请升级 Bridge。") }
+    public static var unclaimed: String { KitL10n.string("未领取") }
+    public static var historyUnknown: String { KitL10n.string("历史未知") }
+    public static var claimedHere: String { KitL10n.string("领取中") }
+    public static var checkClaim: String { KitL10n.string("核对领取") }
+    public static var releaseClaim: String { KitL10n.string("释放领取") }
+    public static var closedOnGitHub: String { KitL10n.string("GitHub 上已关闭") }
+}
+
+// MARK: - K2b 历史：派发状态与显示规则
+
+/// 历史行的派发状态：复用 OutgoingPhase 的文案；Bridge 给出未知值时显示「状态不可用」（不猜）。
+public enum IssueTaskHistoryPhase: Equatable, Sendable {
+    case outgoing(OutgoingPhase)
+    case unavailable
+
+    public init(_ raw: String) {
+        switch raw {
+        case "queued": self = .outgoing(.queued)
+        case "sending": self = .outgoing(.dispatching)       // 客户端的 .sending 指本机「发送中…」，这里指 Bridge 已认领
+        case "delivered": self = .outgoing(.delivered)
+        case "done": self = .outgoing(.done)
+        case "withdrawn": self = .outgoing(.withdrawn)
+        case "expired": self = .outgoing(.expired)
+        case "expired_uncertain": self = .outgoing(.queueStopped)
+        case "unknown": self = .outgoing(.unknown)
+        case "rejected": self = .outgoing(.rejected)
+        case "paused": self = .outgoing(.stoppedUncertain)   // 普通暂停无法证明未发出，取保守一档
+        default: self = .unavailable
+        }
+    }
+}
+
+public enum IssueTaskHistoryCopy {
+    public static func stateLabel(_ item: IssueTaskHistoryItem) -> String {
+        switch IssueTaskHistoryPhase(item.dispatchState) {
+        case let .outgoing(p): return OutgoingStatus.label(p)
+        case .unavailable: return KitL10n.string("状态不可用")
+        }
+    }
+
+    /// 可见 GitHub 行的标题：仓库依次取 options 的来源、URL 解析，都没有时为通用名；后接 #编号。
+    public static func title(_ item: IssueTaskHistoryItem, sources: [IssueTaskSource]) -> String {
+        let generic = KitL10n.string("GitHub Issue")
+        guard let source = item.source, let number = source.number else { return generic }
+        let fromSources = source.sourceId.flatMap { sid in sources.first { $0.sourceId == sid }?.repo }
+        let repo = fromSources ?? repoFromURL(source.url) ?? generic
+        return "\(repo) #\(number)"
+    }
+
+    private static func repoFromURL(_ url: String?) -> String? {
+        guard let url, let parsed = IssueTaskLocator.parse(url), case let .link(repo, _) = parsed else { return nil }
+        return repo
+    }
+
+    /// 会话名：先用 options 里同 id 行的显示名，再用历史行自带的 label；不可用时追加后缀。
+    public static func target(_ item: IssueTaskHistoryItem, options: IssueTaskOptions?) -> String? {
+        guard let t = item.target else { return nil }
+        guard let name = options?.targets.first(where: { $0.targetId == t.id })?.displayTitle ?? t.label else { return nil }
+        return t.available ? name : KitL10n.format("%@ · 当前不可用", name)
+    }
+
+    public static func intent(_ raw: String?) -> String? {
+        raw.flatMap(IssueTaskIntent.init(rawValue:)).map(IssueTaskDispatchCopy.intentName)
+    }
+
+    /// 只有确实归因到这一条（claimReleased 为真）时才有此行；字段缺失不推断。
+    public static func releasedNote(_ item: IssueTaskHistoryItem) -> String? {
+        item.claimReleased == true ? KitL10n.string("→ 领取已释放") : nil
+    }
+
+    /// 页级提示：Bridge 标明本页只含手工记录（manualOnly），或未筛选且 gh 账号无法核验。
+    public static func manualOnlyNotice(_ page: IssueTaskHistoryPage, options: IssueTaskOptions?, filtered: Bool) -> String? {
+        let unverified = !filtered && options?.github.viewerKnown == false
+        return page.manualOnly == true || unverified ? KitL10n.string("没能确认 gh 账号，只显示手工需求的记录。") : nil
+    }
+
+    /// 历史的固定文案（H6）：两端共用，避免各自造词。
+    public static var recordsChanged: String { KitL10n.string("记录已更新，请从头重新加载。") }
+    public static var repoNoLongerAllowed: String { KitL10n.string("这个仓库已不在允许清单里。") }
+    public static var noRecentDispatches: String { KitL10n.string("这个仓库最近 30 天没有派发记录。") }
+    public static var allRepositories: String { KitL10n.string("全部仓库") }
+    public static var manualTask: String { KitL10n.string("手工需求") }
+    public static var viewTask: String { KitL10n.string("查看任务") }
+    public static var deviceWindowNote: String { KitL10n.string("只显示本设备 30 天内的派发。") }
+    public static var loadingMoreRecords: String { KitL10n.string("正在加载更多记录…") }
+
+    /// 游标或来源失效时给用户的说明；无需说明（none）时为 nil。
+    public static func recoveryNotice(_ r: IssueTaskHistoryRecovery) -> String? {
+        switch r {
+        case .restartFirstPage: recordsChanged
+        case .clearSourceFilter: repoNoLongerAllowed
+        case .none: nil
+        }
+    }
+}
+
+public struct IssueTaskRedispatch: Equatable, Sendable {
+    public let sourceId: String
+    public let number: Int
+    public let intent: IssueTaskIntent
+    public let targetId: String?
+}
+
+public enum IssueTaskHistoryActions {
+    /// 「再派」：只用于可见的 GitHub 行；只读设备、暂停或派发关闭时不提供。手工行没有可重发的内容（Q5）。
+    public static func canRedispatch(_ item: IssueTaskHistoryItem, control: Bool, paused: Bool, dispatchEnabled: Bool) -> Bool {
+        item.kind == .github && control && !paused && dispatchEnabled
+    }
+
+    /// 从历史行生成新草稿的起点：只带来源、编号、意图与仍可用的目标；不复用旧 UUID 或预览，之后走完整预览与受理。
+    public static func redispatchDraft(_ item: IssueTaskHistoryItem, options: IssueTaskOptions) -> IssueTaskRedispatch? {
+        guard item.kind == .github, let source = item.source, let sid = source.sourceId, let number = source.number,
+              options.sources.contains(where: { $0.sourceId == sid }) else { return nil }
+        let intent = item.intent.flatMap(IssueTaskIntent.init(rawValue:)) ?? .implement
+        let targetId = item.target.flatMap { t in
+            options.targets.contains { $0.targetId == t.id && $0.usable } ? t.id : nil
+        }
+        return IssueTaskRedispatch(sourceId: sid, number: number, intent: intent, targetId: targetId)
+    }
+
+    /// 「查看任务」：只给有事件键、目标仍可用的可见行；隐藏与未知类型按 hidden 处理，不给入口。
+    public static func canOpenTask(_ item: IssueTaskHistoryItem) -> Bool {
+        !(item.eventKey ?? "").isEmpty && item.kind != .hidden && item.kind != .unknown && item.target?.available == true
     }
 }
 
