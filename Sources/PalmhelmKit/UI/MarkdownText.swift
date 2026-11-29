@@ -94,7 +94,7 @@ struct PreparedBlocksView: View {
             // 菜单闭包在构建时即执行：这里只做资格判断（恒等映射时 O(1)；含生成原子时换算端点），切片与代码重解析在按钮动作里。
             let range = i < ranges.count ? ranges[i] : nil
             let eligible = MarkdownCopy.blockEligible(isRule: b.isRule, range: range, source: copy, displayed: displayed, utf8Count: utf8Count)
-            content.contextMenu {
+            let menu = content.contextMenu {
                 if eligible, let range {
                     Button(MarkdownCopy.blockTitle) {
                         if let text = MarkdownCopy.blockText(displayed: displayed, range: range, source: copy, isCode: b.isCode) { MarkdownClipboard.write(text) }
@@ -102,6 +102,18 @@ struct PreparedBlocksView: View {
                 }
                 Button(MarkdownCopy.messageTitle(partial: copy.partial)) { MarkdownClipboard.write(copy.message) }
             }
+            #if os(macOS)
+            // 可选文字的右键由系统文本菜单接管，上面的菜单只在空白处生效；代码块另给悬停按钮，保证总能点到块复制。
+            if b.isCode, eligible, let range {
+                HoverCopyButton(title: MarkdownCopy.blockTitle, action: {
+                    if let text = MarkdownCopy.blockText(displayed: displayed, range: range, source: copy, isCode: true) { MarkdownClipboard.write(text) }
+                }) { menu }
+            } else {
+                menu
+            }
+            #else
+            menu
+            #endif
         } else {
             content
         }
@@ -254,4 +266,32 @@ struct BoundedWidthCell: Layout {
         child.place(at: CGPoint(x: x, y: bounds.minY), anchor: .topLeading, proposal: ProposedViewSize(width: width, height: nil))
     }
 }
+
+#if os(macOS)
+/// macOS 上可选文字的右键被系统文本菜单接管，自定义菜单只在空白处生效；悬停按钮给一个总能点到的复制入口。
+/// 按钮用 opacity 显隐而不是移除，读屏树里始终存在。
+private struct HoverCopyButton<Content: View>: View {
+    let title: String
+    let action: () -> Void
+    let content: Content
+    @State private var hovering = false
+
+    init(title: String, action: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.action = action
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .overlay(alignment: .topTrailing) {
+                Button(action: action) { Image(systemName: "doc.on.doc") }
+                    .buttonStyle(.borderless).font(.caption).padding(4)
+                    .help(title).accessibilityLabel(title)
+                    .opacity(hovering ? 1 : 0)
+            }
+            .onHover { hovering = $0 }
+    }
+}
+#endif
 #endif
