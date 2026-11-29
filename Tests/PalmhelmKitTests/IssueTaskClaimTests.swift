@@ -244,7 +244,7 @@ import Testing
         let full = try Self.options()
         let noHistory = try Self.options(history: false)
         #expect(IssueTaskRules.intents(review) == [.review])
-        #expect(IssueTaskRules.intents(unknownOnly) == [.implement])
+        #expect(IssueTaskRules.intents(unknownOnly) == [])   // K5：能力位声明但 Kit 不认识的意图得到空集合，与草稿的预览门禁一致
         #expect(IssueTaskRules.intents(future) == [.implement])
         #expect(IssueTaskRules.claimsSupported(full) && IssueTaskRules.historySupported(full))
         #expect(!IssueTaskRules.historySupported(noHistory))

@@ -323,7 +323,7 @@ private let fixOther = "fedcba9876543210"
 
 private func fixPage(_ items: String, page: Int = 1, hasMore: Bool = false, viewerKnown: Bool = true) throws -> IssueTaskListPage {
     try JSONDecoder().decode(IssueTaskListPage.self, from: Data(
-        "{\"items\":[\(items)],\"page\":\(page),\"hasMore\":\(hasMore),\"viewerKnown\":\(viewerKnown)}".utf8))
+        "{\"items\":[\(items)],\"page\":\(page),\"hasMore\":\(hasMore),\"nextPage\":\(hasMore ? "\(page + 1)" : "null"),\"viewerKnown\":\(viewerKnown)}".utf8))
 }
 
 private func fixItem(_ n: Int, labels: String = "[]") -> String {
@@ -694,6 +694,97 @@ final class IssueTaskEndBrowsingControllerTests: XCTestCase {
         XCTAssertEqual(t.calls.filter { $0.hasPrefix("list:") }.count, 1, "未应用 Options 时不发读取")
         c.applyOptions(try fixOptions(sources: [fixSid]))
         await c.startList()
+        XCTAssertEqual(c.browse.pager.items.map(\.number), [1])
+    }
+}
+
+// #160 Kit-A K8：v2 列表分页契约在控制器层的行为（缺 hasMore / nextPage 不符 为可重试故障；旧桥不校验；换来源后仍生效）。
+private func fixListPageJSON(_ items: String, page: Int, _ tail: String) throws -> IssueTaskListPage {
+    try JSONDecoder().decode(IssueTaskListPage.self, from: Data("{\"items\":[\(items)],\"page\":\(page),\(tail),\"viewerKnown\":true}".utf8))
+}
+
+@MainActor
+extension IssueTaskBrowseFixControllerTests {
+    // 空页但 hasMore 为真：不结束，续读下一页。
+    func testV2EmptyPageWithHasMoreContinues() async throws {
+        let t = BrowseFakeTransport()
+        t.listHandler = { _, _, page in
+            page == 1 ? try fixPage("", hasMore: true) : try fixPage(fixItem(2))
+        }
+        let c = controller(t)
+        c.applyOptions(try fixOptions(sources: [fixSid]))
+        await c.startList()
+        await c.loadMore()
+        XCTAssertTrue(t.calls.contains("list:\(fixSid):open:2"), "空页 hasMore 时应续读第 2 页：\(t.calls)")
+        XCTAssertEqual(c.browse.pager.items.map(\.number), [2])
+    }
+
+    // 第 2 页缺 hasMore：可重试故障，保留第 1 页，retry 只重读原页，不报证据失效。
+    func testV2MissingHasMoreIsRetryableFault() async throws {
+        let t = BrowseFakeTransport()
+        let fail = BrowseCounter()
+        t.listHandler = { _, _, page in
+            if page == 1 { return try fixPage(fixItem(1), hasMore: true) }
+            return fail.next() == 1 ? try fixListPageJSON(fixItem(2), page: 2, "\"nextPage\":null") : try fixPage(fixItem(2))
+        }
+        let c = controller(t)
+        var lost: [IssueTaskReadFault] = []
+        c.onEvidenceLost = { fault, _ in lost.append(fault) }
+        c.applyOptions(try fixOptions(sources: [fixSid]))
+        await c.startList()
+        await c.loadMore()
+        if case .failed = c.browse.pager.phase {} else { XCTFail("缺 hasMore 应进入可重试故障：\(c.browse.pager.phase)") }
+        XCTAssertEqual(c.browse.pager.items.map(\.number), [1], "保留已收页")
+        await c.retryList()
+        XCTAssertEqual(t.calls.filter { $0 == "list:\(fixSid):open:2" }.count, 2, "retry 只重读原页：\(t.calls)")
+        XCTAssertFalse(t.calls.contains("list:\(fixSid):open:3"))
+        XCTAssertTrue(lost.isEmpty, "分页元数据故障不是证据失效")
+    }
+
+    // hasMore 为真但 nextPage 不是下一页：同样是可重试故障。
+    func testV2NextPageMismatchIsRetryableFault() async throws {
+        let t = BrowseFakeTransport()
+        t.listHandler = { _, _, page in
+            if page == 1 { return try fixPage(fixItem(1), hasMore: true) }
+            return try fixListPageJSON(fixItem(2), page: 2, "\"hasMore\":true,\"nextPage\":4")
+        }
+        let c = controller(t)
+        var lost: [IssueTaskReadFault] = []
+        c.onEvidenceLost = { fault, _ in lost.append(fault) }
+        c.applyOptions(try fixOptions(sources: [fixSid]))
+        await c.startList()
+        await c.loadMore()
+        if case .failed = c.browse.pager.phase {} else { XCTFail("nextPage 不符应进入可重试故障") }
+        XCTAssertEqual(c.browse.pager.items.map(\.number), [1])
+        XCTAssertTrue(lost.isEmpty, "onEvidenceLost 不应被调用")
+    }
+
+    // 旧桥（readV2 为假）：缺 hasMore 的非空页按旧规则续读。
+    func testLegacyPageKeepsNonEmptyFallback() async throws {
+        let t = BrowseFakeTransport()
+        t.listHandler = { _, _, page in
+            page == 1 ? try fixListPageJSON(fixItem(1), page: 1, "\"nextPage\":null") : try fixListPageJSON(fixItem(2), page: 2, "\"nextPage\":null")
+        }
+        let c = controller(t)
+        c.applyOptions(try fixOptions(sources: [fixSid], readV2: false))
+        await c.startList()
+        await c.loadMore()
+        XCTAssertTrue(t.calls.contains("list:\(fixSid):open:2"), "旧桥非空页应继续翻页：\(t.calls)")
+        XCTAssertEqual(c.browse.pager.items.map(\.number), [1, 2])
+    }
+
+    // 换来源重建列表后，v2 校验仍然生效（readV2 在 resetBrowse 中保留）。
+    func testReadV2SurvivesResetBrowse() async throws {
+        let t = BrowseFakeTransport()
+        t.listHandler = { _, _, page in
+            page == 1 ? try fixPage(fixItem(1), hasMore: true) : try fixListPageJSON(fixItem(2), page: 2, "\"nextPage\":null")
+        }
+        let c = controller(t)
+        c.applyOptions(try fixOptions(sources: [fixSid, fixOther]))
+        await c.setSource(fixOther)
+        await c.startList()
+        await c.loadMore()
+        if case .failed = c.browse.pager.phase {} else { XCTFail("换来源后 v2 缺 hasMore 仍应被拒绝") }
         XCTAssertEqual(c.browse.pager.items.map(\.number), [1])
     }
 }

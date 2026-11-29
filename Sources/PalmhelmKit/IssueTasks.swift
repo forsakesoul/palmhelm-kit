@@ -555,11 +555,12 @@ public enum IssueTaskRules {
 
     public static func dispatchV2(_ o: IssueTaskOptions?) -> Bool { o?.issueDispatchV2?.templateVersion == 1 }
 
+    /// v2：能力位声明且 Kit 认识的意图（保持 Kit 顺序），可能为空——空集时 draft.readyForPreview 也不允许预览，两者一致。
+    /// v1：只有 implement。
     public static func intents(_ o: IssueTaskOptions?) -> [IssueTaskIntent] {
         guard dispatchV2(o), let cap = o?.issueDispatchV2 else { return [.implement] }
         let declared = Set(cap.intents)
-        let supported = IssueTaskIntent.allCases.filter { declared.contains($0.rawValue) }
-        return supported.isEmpty ? [.implement] : supported
+        return IssueTaskIntent.allCases.filter { declared.contains($0.rawValue) }
     }
 
     /// 领取支持需要能力位与详情字段共同成立（Q1）；这里只判能力位。
@@ -695,6 +696,7 @@ public struct IssueTaskDraft: Equatable, Sendable {
 
     /// 按服务端最新的评论删掉已经变化或已不存在的选中评论；返回删掉的条数（大于 0 时界面提示）。
     /// `complete` 为假（列表未加载完，或 pager 因上限停止）时，缺失的条目可能在后几页，只删版本已变的；为真（pager 为 .end）才同时删缺失项。
+    /// complete 为 true 时，当前页里版本为 nil 的已选评论也会被删除。
     @discardableResult
     public mutating func reconcileComments(_ loaded: [IssueTaskComment], complete: Bool) -> Int {
         let current = Dictionary(loaded.compactMap { c in c.version.map { (c.id, $0) } }, uniquingKeysWith: { a, _ in a })

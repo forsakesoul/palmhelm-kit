@@ -1256,7 +1256,15 @@
   }
  },
  {
-  "name": "inbox.switch.not_verified#g/000",
+  "name": "inbox.withdraw_uncertain#g/000",
+  "uuid": "ack:fx",
+  "text": "已停止这条任务的后续发送；以前的结果待确认。",
+  "displayMessage": {
+   "key": "inbox.withdraw_uncertain"
+  }
+ },
+ {
+  "name": "inbox.switch.not_verified#h/000",
   "uuid": "ack:fx",
   "text": "rejected:target_not_verified（Herdr 暂不可用，未能核验目标）",
   "displayMessage": {
@@ -1267,7 +1275,7 @@
   }
  },
  {
-  "name": "inbox.switch.not_verified#g/001",
+  "name": "inbox.switch.not_verified#h/001",
   "uuid": "ack:fx",
   "text": "rejected:target_not_verified（未找到在线的目标 agent）",
   "displayMessage": {
@@ -1278,7 +1286,7 @@
   }
  },
  {
-  "name": "inbox.switch.not_verified#g/002",
+  "name": "inbox.switch.not_verified#h/002",
   "uuid": "ack:fx",
   "text": "rejected:target_not_verified（目标匹配到多个 agent。请在目标配置指定 agentName，或切换到已明确登记的 agent 名）",
   "displayMessage": {
@@ -1289,7 +1297,7 @@
   }
  },
  {
-  "name": "inbox.switch.not_verified#g/003",
+  "name": "inbox.switch.not_verified#h/003",
   "uuid": "ack:fx",
   "text": "rejected:target_not_verified（目标登记已变化，请重试）",
   "displayMessage": {
@@ -1300,7 +1308,7 @@
   }
  },
  {
-  "name": "inbox.switch.not_verified#g/004",
+  "name": "inbox.switch.not_verified#h/004",
   "uuid": "ack:fx",
   "text": "rejected:target_not_verified（目标 agent 当前不在登记目录内）",
   "displayMessage": {
@@ -1311,7 +1319,7 @@
   }
  },
  {
-  "name": "inbox.switch.target_is_member#h/000",
+  "name": "inbox.switch.target_is_member#i/000",
   "uuid": "ack:fx",
   "text": "rejected:target_is_member_target（该目标正用作成员问答目标，不能作为 owner 写入目标）",
   "displayMessage": {
@@ -1319,7 +1327,7 @@
   }
  },
  {
-  "name": "inbox.switch.identity_conflict#i/000",
+  "name": "inbox.switch.identity_conflict#j/000",
   "uuid": "ack:fx",
   "text": "rejected:target_identity_conflict（该 agent 与另一已登记目标是同一终端。请按原项目名或 targetId 切换，或在终端恢复原 agent 名后再切换）",
   "displayMessage": {
@@ -1327,7 +1335,7 @@
   }
  },
  {
-  "name": "inbox.switch.recovery_busy#j/000",
+  "name": "inbox.switch.recovery_busy#k/000",
   "uuid": "ack:fx",
   "text": "rejected:target_recovery_busy（该目标还有未收尾的在途命令或发送，暂不能重新核验；请先在原会话处理完，或确认后发「重置占用 项目名」）",
   "displayMessage": {
@@ -1335,7 +1343,7 @@
   }
  },
  {
-  "name": "inbox.switch.identity_changed#k/000",
+  "name": "inbox.switch.identity_changed#l/000",
   "uuid": "ack:fx",
   "text": "rejected:target_identity_changed（该目标对应的 agent 已重建或换了会话，已暂停该目标。确认无误后发「重置占用 alpha」，再重新切换）",
   "displayMessage": {
@@ -1346,7 +1354,7 @@
   }
  },
  {
-  "name": "inbox.switch.identity_changed#k/010",
+  "name": "inbox.switch.identity_changed#l/010",
   "uuid": "ack:fx",
   "text": "rejected:target_identity_changed（该目标对应的 agent 已重建或换了会话，已暂停该目标。确认无误后发「重置占用 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa」，再重新切换）",
   "displayMessage": {
@@ -1357,7 +1365,7 @@
   }
  },
  {
-  "name": "inbox.switch.held#l/000",
+  "name": "inbox.switch.held#m/000",
   "uuid": "ack:fx",
   "text": "rejected:target_held（该目标已暂停，未切换；处理完在途命令或发「重置占用 alpha」后再切换）",
   "displayMessage": {
@@ -1368,7 +1376,7 @@
   }
  },
  {
-  "name": "inbox.switch.held#l/010",
+  "name": "inbox.switch.held#m/010",
   "uuid": "ack:fx",
   "text": "rejected:target_held（该目标已暂停，未切换；处理完在途命令或发「重置占用 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa」后再切换）",
   "displayMessage": {
@@ -1379,7 +1387,7 @@
   }
  },
  {
-  "name": "queue.retire.target_gone#m/000",
+  "name": "queue.retire.target_gone#n/000",
   "uuid": "ack:fx",
   "text": "rejected:target_gone（目标已注销，这条排队的命令未执行）",
   "displayMessage": {
@@ -1387,7 +1395,7 @@
   }
  },
  {
-  "name": "queue.retire.identity_changed#n/000",
+  "name": "queue.retire.identity_changed#o/000",
   "uuid": "ack:fx",
   "text": "rejected:identity_changed（目标已换代，这条排队的命令未执行）",
   "displayMessage": {
@@ -1395,7 +1403,7 @@
   }
  },
  {
-  "name": "queue.expire.no_running_turn#o/000",
+  "name": "queue.expire.no_running_turn#p/000",
   "uuid": "steerx:fx",
   "text": "这条补充没有对应的运行中回合，未发出。",
   "displayMessage": {
@@ -1403,7 +1411,7 @@
   }
  },
  {
-  "name": "queue.expire.turn_invalid#p/000",
+  "name": "queue.expire.turn_invalid#q/000",
   "uuid": "steerx:fx",
   "text": "对应回合已失效，停止后续排队；之前的结果待确认。",
   "displayMessage": {
@@ -1411,7 +1419,7 @@
   }
  },
  {
-  "name": "queue.expire.expired#q/000",
+  "name": "queue.expire.expired#r/000",
   "uuid": "ack:fx",
   "text": "已过期，未发出。需要时请重新发送。",
   "displayMessage": {
@@ -1419,7 +1427,7 @@
   }
  },
  {
-  "name": "queue.expire.deadline#r/000",
+  "name": "queue.expire.deadline#s/000",
   "uuid": "ack:fx",
   "text": "排队期限已到，停止后续排队；之前的结果待确认。",
   "displayMessage": {
@@ -1427,7 +1435,7 @@
   }
  },
  {
-  "name": "reset.rejected.reset_stale#s/000",
+  "name": "reset.rejected.reset_stale#t/000",
   "uuid": "ack:fx",
   "text": "rejected:reset_stale（提醒已过期，目标当前状态已变化，未重置）",
   "displayMessage": {
@@ -1435,7 +1443,7 @@
   }
  },
  {
-  "name": "reset.rejected.reset_target_ambiguous#t/000",
+  "name": "reset.rejected.reset_target_ambiguous#u/000",
   "uuid": "ack:fx",
   "text": "rejected:reset_target_ambiguous（有多个目标使用这个名称，未做任何改动。请用目标 id 重置）",
   "displayMessage": {
@@ -1443,7 +1451,7 @@
   }
  },
  {
-  "name": "reset.rejected.reset_spool_unsupported#u/000",
+  "name": "reset.rejected.reset_spool_unsupported#v/000",
   "uuid": "ack:fx",
   "text": "rejected:reset_spool_unsupported（spool 目标的重置尚未移植，未做任何改动）",
   "displayMessage": {
@@ -1451,7 +1459,7 @@
   }
  },
  {
-  "name": "reset.rejected.rebuild_stale#v/000",
+  "name": "reset.rejected.rebuild_stale#w/000",
   "uuid": "ack:fx",
   "text": "rejected:rebuild_stale（等待期间目标状态已变化，未重建）",
   "displayMessage": {
@@ -1459,7 +1467,7 @@
   }
  },
  {
-  "name": "reset.rejected.rebuild_spool_unsupported#w/000",
+  "name": "reset.rejected.rebuild_spool_unsupported#x/000",
   "uuid": "ack:fx",
   "text": "rejected:rebuild_spool_unsupported（spool 目标的重建尚未移植，未做任何改动）",
   "displayMessage": {
@@ -1467,7 +1475,7 @@
   }
  },
  {
-  "name": "identity.recovered#x/000",
+  "name": "identity.recovered#y/000",
   "uuid": "ack:fx",
   "text": "已确认是同一个会话：alpha 恢复接收，之后的消息按当前会话发送。",
   "displayMessage": {
@@ -1478,7 +1486,7 @@
   }
  },
  {
-  "name": "identity.recovered#x/010",
+  "name": "identity.recovered#y/010",
   "uuid": "ack:fx",
   "text": "已确认是同一个会话：aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 恢复接收，之后的消息按当前会话发送。",
   "displayMessage": {
@@ -1489,7 +1497,7 @@
   }
  },
  {
-  "name": "owner.rejected.direct_private_only#y/000",
+  "name": "owner.rejected.direct_private_only#z/000",
   "uuid": "ack:fx",
   "text": "rejected:direct_private_only（派给仅限私聊）",
   "displayMessage": {
@@ -1497,7 +1505,7 @@
   }
  },
  {
-  "name": "owner.rejected.direct_invalid#z/000",
+  "name": "owner.rejected.direct_invalid#a/000",
   "uuid": "ack:fx",
   "text": "rejected:direct_invalid（正确格式：派给 \u003cagent名\u003e：内容）",
   "displayMessage": {
@@ -1505,7 +1513,7 @@
   }
  },
  {
-  "name": "owner.rejected.direct_owner_only#a/000",
+  "name": "owner.rejected.direct_owner_only#b/000",
   "uuid": "ack:fx",
   "text": "rejected:direct_owner_only（只能直接派给 Owner；Worker/Advisor 由 Owner 交接）",
   "displayMessage": {
@@ -1513,7 +1521,7 @@
   }
  },
  {
-  "name": "owner.rejected.dispatch_disabled#b/000",
+  "name": "owner.rejected.dispatch_disabled#c/000",
   "uuid": "ack:fx",
   "text": "rejected:dispatch_disabled（派发未开启）",
   "displayMessage": {
@@ -1521,7 +1529,7 @@
   }
  },
  {
-  "name": "owner.rejected.direct_target_ambiguous#c/000",
+  "name": "owner.rejected.direct_target_ambiguous#d/000",
   "uuid": "ack:fx",
   "text": "rejected:direct_target_ambiguous（目标名称不明确，请先用「切换到」确认）",
   "displayMessage": {
@@ -1529,7 +1537,7 @@
   }
  },
  {
-  "name": "owner.rejected.direct_hook_unsupported#d/000",
+  "name": "owner.rejected.direct_hook_unsupported#e/000",
   "uuid": "ack:fx",
   "text": "rejected:direct_hook_unsupported（该目标是 hook 模式，暂不支持直达）",
   "displayMessage": {
@@ -1537,7 +1545,7 @@
   }
  },
  {
-  "name": "owner.rejected.tasks_private_only#e/000",
+  "name": "owner.rejected.tasks_private_only#f/000",
   "uuid": "ack:fx",
   "text": "rejected:tasks_private_only（任务/查找仅限私聊）",
   "displayMessage": {
@@ -1545,7 +1553,7 @@
   }
  },
  {
-  "name": "watch.followed#f/000",
+  "name": "watch.followed#g/000",
   "uuid": "ack:fx",
   "text": "已关注 alpha：下一次采样建立基线（当前状态请发「面板」）",
   "displayMessage": {
@@ -1556,7 +1564,7 @@
   }
  },
  {
-  "name": "watch.followed#f/010",
+  "name": "watch.followed#g/010",
   "uuid": "ack:fx",
   "text": "已关注 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa：下一次采样建立基线（当前状态请发「面板」）",
   "displayMessage": {
@@ -1567,7 +1575,7 @@
   }
  },
  {
-  "name": "watch.already#g/000",
+  "name": "watch.already#h/000",
   "uuid": "ack:fx",
   "text": "已在关注 alpha",
   "displayMessage": {
@@ -1578,7 +1586,7 @@
   }
  },
  {
-  "name": "watch.already#g/010",
+  "name": "watch.already#h/010",
   "uuid": "ack:fx",
   "text": "已在关注 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "displayMessage": {
@@ -1589,7 +1597,7 @@
   }
  },
  {
-  "name": "watch.not_followed#h/000",
+  "name": "watch.not_followed#i/000",
   "uuid": "ack:fx",
   "text": "未关注 alpha",
   "displayMessage": {
@@ -1600,7 +1608,7 @@
   }
  },
  {
-  "name": "watch.not_followed#h/010",
+  "name": "watch.not_followed#i/010",
   "uuid": "ack:fx",
   "text": "未关注 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "displayMessage": {
@@ -1611,7 +1619,7 @@
   }
  },
  {
-  "name": "watch.unfollowed#i/000",
+  "name": "watch.unfollowed#j/000",
   "uuid": "ack:fx",
   "text": "已取消关注 alpha",
   "displayMessage": {
@@ -1622,7 +1630,7 @@
   }
  },
  {
-  "name": "watch.unfollowed#i/010",
+  "name": "watch.unfollowed#j/010",
   "uuid": "ack:fx",
   "text": "已取消关注 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "displayMessage": {
@@ -1633,7 +1641,7 @@
   }
  },
  {
-  "name": "watch.list_empty#j/000",
+  "name": "watch.list_empty#k/000",
   "uuid": "ack:fx",
   "text": "关注列表：（空）",
   "displayMessage": {
@@ -1641,7 +1649,7 @@
   }
  },
  {
-  "name": "watch.list#k/000",
+  "name": "watch.list#l/000",
   "uuid": "ack:fx",
   "text": "关注列表：alpha",
   "displayMessage": {
@@ -1652,7 +1660,7 @@
   }
  },
  {
-  "name": "watch.list#k/010",
+  "name": "watch.list#l/010",
   "uuid": "ack:fx",
   "text": "关注列表：aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "displayMessage": {
@@ -1663,7 +1671,7 @@
   }
  },
  {
-  "name": "watch.rejected.private_only#l/000",
+  "name": "watch.rejected.private_only#m/000",
   "uuid": "ack:fx",
   "text": "rejected:watch_private_only（关注仅限私聊）",
   "displayMessage": {
@@ -1671,7 +1679,7 @@
   }
  },
  {
-  "name": "routing.handoff_reverified#m/000",
+  "name": "routing.handoff_reverified#n/000",
   "uuid": "ack:fx",
   "text": "[alpha] 目标身份已变化，已重新核验并接续到 alpha。",
   "displayMessage": {
@@ -1683,7 +1691,7 @@
   }
  },
  {
-  "name": "routing.handoff_reverified#m/010",
+  "name": "routing.handoff_reverified#n/010",
   "uuid": "ack:fx",
   "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] 目标身份已变化，已重新核验并接续到 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa。",
   "displayMessage": {
@@ -1695,7 +1703,7 @@
   }
  },
  {
-  "name": "routing.handoff_reverified#n/000",
+  "name": "routing.handoff_reverified#o/000",
   "uuid": "ack:fx",
   "text": "[alpha] 目标身份已变化，已重新核验并接续到 alpha。\n旧会话仍有未发送的消息，已暂停，未自动重发。",
   "displayMessage": {
@@ -1708,7 +1716,7 @@
   }
  },
  {
-  "name": "routing.handoff_reverified#n/010",
+  "name": "routing.handoff_reverified#o/010",
   "uuid": "ack:fx",
   "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] 目标身份已变化，已重新核验并接续到 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa。\n旧会话仍有未发送的消息，已暂停，未自动重发。",
   "displayMessage": {
@@ -1721,7 +1729,7 @@
   }
  },
  {
-  "name": "routing.handoff#o/000",
+  "name": "routing.handoff#p/000",
   "uuid": "ack:fx",
   "text": "[alpha] 已从 alpha 接续到 alpha。",
   "displayMessage": {
@@ -1734,7 +1742,7 @@
   }
  },
  {
-  "name": "routing.handoff#o/010",
+  "name": "routing.handoff#p/010",
   "uuid": "ack:fx",
   "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] 已从 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 接续到 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa。",
   "displayMessage": {
@@ -1747,7 +1755,7 @@
   }
  },
  {
-  "name": "routing.handoff#p/000",
+  "name": "routing.handoff#q/000",
   "uuid": "ack:fx",
   "text": "[alpha] 已从 alpha 接续到 alpha。\n旧会话仍有未发送的消息，已暂停，未自动重发。",
   "displayMessage": {
@@ -1761,7 +1769,7 @@
   }
  },
  {
-  "name": "routing.handoff#p/010",
+  "name": "routing.handoff#q/010",
   "uuid": "ack:fx",
   "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] 已从 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 接续到 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa。\n旧会话仍有未发送的消息，已暂停，未自动重发。",
   "displayMessage": {
@@ -1775,7 +1783,7 @@
   }
  },
  {
-  "name": "routing.expired#q/000",
+  "name": "routing.expired#r/000",
   "uuid": "ack:fx",
   "text": "[alpha] 接续确认已过期，原消息未执行，请重新发送。",
   "displayMessage": {
@@ -1786,7 +1794,7 @@
   }
  },
  {
-  "name": "routing.expired#q/010",
+  "name": "routing.expired#r/010",
   "uuid": "ack:fx",
   "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] 接续确认已过期，原消息未执行，请重新发送。",
   "displayMessage": {
@@ -1797,7 +1805,7 @@
   }
  },
  {
-  "name": "routing.pending#r/000",
+  "name": "routing.pending#s/000",
   "uuid": "rpending:fx",
   "text": "[alpha] 已有一个待确认的接续请求，请先回复「选 N」，这条消息未受理。",
   "displayMessage": {
@@ -1808,7 +1816,7 @@
   }
  },
  {
-  "name": "routing.pending#r/010",
+  "name": "routing.pending#s/010",
   "uuid": "rpending:fx",
   "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] 已有一个待确认的接续请求，请先回复「选 N」，这条消息未受理。",
   "displayMessage": {
@@ -1819,7 +1827,7 @@
   }
  },
  {
-  "name": "routing.no_route.no_candidate#s/000",
+  "name": "routing.no_route.no_candidate#t/000",
   "uuid": "rej:fx",
   "text": "❌ 路由未确认，本条未执行。没有可用的同项目候选进入接续；请在 Herdr 里确认目标 agent 后发送「切换到 \u003c项目名或 agent 名\u003e」。",
   "displayMessage": {
@@ -1827,7 +1835,7 @@
   }
  },
  {
-  "name": "routing.no_route.project_mismatch#t/000",
+  "name": "routing.no_route.project_mismatch#u/000",
   "uuid": "rej:fx",
   "text": "❌ 路由未确认，本条未执行。该 pane 里的新 agent 不是这个目标登记的 agent（目录或名字不一致），未自动接续，也未受理这条消息；请明确「切换到 …」。",
   "displayMessage": {
@@ -1835,7 +1843,7 @@
   }
  },
  {
-  "name": "routing.no_route.ambiguous_pane#u/000",
+  "name": "routing.no_route.ambiguous_pane#v/000",
   "uuid": "rej:fx",
   "text": "❌ 路由未确认，本条未执行。该 pane 里有多个前台 agent，无法确定接续目标，未受理这条消息；请明确「切换到 …」。",
   "displayMessage": {
@@ -1843,7 +1851,7 @@
   }
  },
  {
-  "name": "routing.no_route.entry_changed#v/000",
+  "name": "routing.no_route.entry_changed#w/000",
   "uuid": "rej:fx",
   "text": "❌ 路由未确认，本条未执行。入口刚刚发生变化（另一个会话已抢先接续或本聊天的入口版本已前进），本条未执行，请重新发送。",
   "displayMessage": {
@@ -1851,7 +1859,7 @@
   }
  },
  {
-  "name": "routing.no_route.default#w/000",
+  "name": "routing.no_route.default#x/000",
   "uuid": "rej:fx",
   "text": "❌ 路由未确认，本条未执行。请明确「切换到 …」。",
   "displayMessage": {
@@ -1859,7 +1867,7 @@
   }
  },
  {
-  "name": "routing.bad_choice#x/000",
+  "name": "routing.bad_choice#y/000",
   "uuid": "rbad:fx",
   "text": "[alpha] 候选编号无效，请回复「选 1」。",
   "displayMessage": {
@@ -1870,7 +1878,7 @@
   }
  },
  {
-  "name": "routing.bad_choice#x/010",
+  "name": "routing.bad_choice#y/010",
   "uuid": "rbad:fx",
   "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] 候选编号无效，请回复「选 1」。",
   "displayMessage": {
@@ -1881,7 +1889,7 @@
   }
  },
  {
-  "name": "routing.busy_page#y/000",
+  "name": "routing.busy_page#z/000",
   "uuid": "rbusy:fx",
   "text": "[alpha] 目标当前有未完成任务或已被冻结，暂不能接续；这条消息未执行。处理完（必要时发「重置占用 alpha」）后可再次回复「选 N」。",
   "displayMessage": {
@@ -1893,7 +1901,7 @@
   }
  },
  {
-  "name": "routing.busy_page#y/010",
+  "name": "routing.busy_page#z/010",
   "uuid": "rbusy:fx",
   "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] 目标当前有未完成任务或已被冻结，暂不能接续；这条消息未执行。处理完（必要时发「重置占用 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa」）后可再次回复「选 N」。",
   "displayMessage": {
@@ -1905,7 +1913,7 @@
   }
  },
  {
-  "name": "routing.device_paused#z/000",
+  "name": "routing.device_paused#a/000",
   "uuid": "rdev:fx",
   "text": "[alpha] 原消息所属的设备已暂停，这条消息未执行；恢复后可再次回复「选 N」。",
   "displayMessage": {
@@ -1916,7 +1924,7 @@
   }
  },
  {
-  "name": "routing.device_paused#z/010",
+  "name": "routing.device_paused#a/010",
   "uuid": "rdev:fx",
   "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] 原消息所属的设备已暂停，这条消息未执行；恢复后可再次回复「选 N」。",
   "displayMessage": {
@@ -1927,7 +1935,7 @@
   }
  },
  {
-  "name": "routing.owner.candidate_changed#a/000",
+  "name": "routing.owner.candidate_changed#b/000",
   "uuid": "ack:fx",
   "text": "[alpha] 候选会话已变化，原消息未执行，请重新发送。",
   "displayMessage": {
@@ -1938,7 +1946,7 @@
   }
  },
  {
-  "name": "routing.owner.candidate_changed#a/010",
+  "name": "routing.owner.candidate_changed#b/010",
   "uuid": "ack:fx",
   "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] 候选会话已变化，原消息未执行，请重新发送。",
   "displayMessage": {
@@ -1949,7 +1957,7 @@
   }
  },
  {
-  "name": "routing.owner.request_invalid#b/000",
+  "name": "routing.owner.request_invalid#c/000",
   "uuid": "ack:fx",
   "text": "[alpha] 接续请求已失效，原消息未执行，请重新发送。",
   "displayMessage": {
@@ -1960,7 +1968,7 @@
   }
  },
  {
-  "name": "routing.owner.request_invalid#b/010",
+  "name": "routing.owner.request_invalid#c/010",
   "uuid": "ack:fx",
   "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] 接续请求已失效，原消息未执行，请重新发送。",
   "displayMessage": {
@@ -1971,7 +1979,7 @@
   }
  },
  {
-  "name": "routing.owner.device_readonly#c/000",
+  "name": "routing.owner.device_readonly#d/000",
   "uuid": "ack:fx",
   "text": "[alpha] 原消息所属的设备已降为只读，这条消息未执行；请重新发送。",
   "displayMessage": {
@@ -1982,7 +1990,7 @@
   }
  },
  {
-  "name": "routing.owner.device_readonly#c/010",
+  "name": "routing.owner.device_readonly#d/010",
   "uuid": "ack:fx",
   "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] 原消息所属的设备已降为只读，这条消息未执行；请重新发送。",
   "displayMessage": {
@@ -1993,7 +2001,7 @@
   }
  },
  {
-  "name": "routing.owner.device_removed#d/000",
+  "name": "routing.owner.device_removed#e/000",
   "uuid": "ack:fx",
   "text": "[alpha] 原消息所属的设备已移除或不可用，这条消息未执行；请重新发送。",
   "displayMessage": {
@@ -2004,7 +2012,7 @@
   }
  },
  {
-  "name": "routing.owner.device_removed#d/010",
+  "name": "routing.owner.device_removed#e/010",
   "uuid": "ack:fx",
   "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] 原消息所属的设备已移除或不可用，这条消息未执行；请重新发送。",
   "displayMessage": {
@@ -2015,7 +2023,7 @@
   }
  },
  {
-  "name": "routing.owner.candidate_not_agent#e/000",
+  "name": "routing.owner.candidate_not_agent#f/000",
   "uuid": "ack:fx",
   "text": "[alpha] 候选已不属于这个目标登记的 agent，原消息未执行；请重新发送或明确「切换到 …」。",
   "displayMessage": {
@@ -2026,7 +2034,7 @@
   }
  },
  {
-  "name": "routing.owner.candidate_not_agent#e/010",
+  "name": "routing.owner.candidate_not_agent#f/010",
   "uuid": "ack:fx",
   "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] 候选已不属于这个目标登记的 agent，原消息未执行；请重新发送或明确「切换到 …」。",
   "displayMessage": {
@@ -2037,7 +2045,7 @@
   }
  },
  {
-  "name": "inbox.switched#f/000",
+  "name": "inbox.switched#g/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3",
   "displayMessage": {
@@ -2049,7 +2057,7 @@
   }
  },
  {
-  "name": "inbox.switched#f/010",
+  "name": "inbox.switched#g/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000",
   "displayMessage": {
@@ -2061,7 +2069,7 @@
   }
  },
  {
-  "name": "inbox.switched#g/000",
+  "name": "inbox.switched#h/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3（已切换到 alpha）",
   "displayMessage": {
@@ -2074,7 +2082,7 @@
   }
  },
  {
-  "name": "inbox.switched#g/010",
+  "name": "inbox.switched#h/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000（已切换到 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa）",
   "displayMessage": {
@@ -2087,7 +2095,7 @@
   }
  },
  {
-  "name": "inbox.switched#h/000",
+  "name": "inbox.switched#i/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3（已切换到 alpha；旧消息已暂停未重发 3 条）",
   "displayMessage": {
@@ -2101,7 +2109,7 @@
   }
  },
  {
-  "name": "inbox.switched#h/010",
+  "name": "inbox.switched#i/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000（已切换到 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa；旧消息已暂停未重发 1000000 条）",
   "displayMessage": {
@@ -2115,7 +2123,7 @@
   }
  },
  {
-  "name": "inbox.switched#i/000",
+  "name": "inbox.switched#j/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3（已重新核验目标身份）",
   "displayMessage": {
@@ -2128,7 +2136,7 @@
   }
  },
  {
-  "name": "inbox.switched#i/010",
+  "name": "inbox.switched#j/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000（已重新核验目标身份）",
   "displayMessage": {
@@ -2141,7 +2149,7 @@
   }
  },
  {
-  "name": "inbox.switched#j/000",
+  "name": "inbox.switched#k/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3（已重新核验目标身份）（已切换到 alpha）",
   "displayMessage": {
@@ -2155,7 +2163,7 @@
   }
  },
  {
-  "name": "inbox.switched#j/010",
+  "name": "inbox.switched#k/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000（已重新核验目标身份）（已切换到 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa）",
   "displayMessage": {
@@ -2169,7 +2177,7 @@
   }
  },
  {
-  "name": "inbox.switched#k/000",
+  "name": "inbox.switched#l/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3（已重新核验目标身份）（已切换到 alpha；旧消息已暂停未重发 3 条）",
   "displayMessage": {
@@ -2184,7 +2192,7 @@
   }
  },
  {
-  "name": "inbox.switched#k/010",
+  "name": "inbox.switched#l/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000（已重新核验目标身份）（已切换到 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa；旧消息已暂停未重发 1000000 条）",
   "displayMessage": {
@@ -2199,7 +2207,7 @@
   }
  },
  {
-  "name": "inbox.switched#l/000",
+  "name": "inbox.switched#m/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3（已重新核验目标身份；旧的未发送消息已暂停，未重发）",
   "displayMessage": {
@@ -2213,7 +2221,7 @@
   }
  },
  {
-  "name": "inbox.switched#l/010",
+  "name": "inbox.switched#m/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000（已重新核验目标身份；旧的未发送消息已暂停，未重发）",
   "displayMessage": {
@@ -2227,7 +2235,7 @@
   }
  },
  {
-  "name": "inbox.switched#m/000",
+  "name": "inbox.switched#n/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3（已重新核验目标身份；旧的未发送消息已暂停，未重发）（已切换到 alpha）",
   "displayMessage": {
@@ -2242,7 +2250,7 @@
   }
  },
  {
-  "name": "inbox.switched#m/010",
+  "name": "inbox.switched#n/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000（已重新核验目标身份；旧的未发送消息已暂停，未重发）（已切换到 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa）",
   "displayMessage": {
@@ -2257,7 +2265,7 @@
   }
  },
  {
-  "name": "inbox.switched#n/000",
+  "name": "inbox.switched#o/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3（已重新核验目标身份；旧的未发送消息已暂停，未重发）（已切换到 alpha；旧消息已暂停未重发 3 条）",
   "displayMessage": {
@@ -2273,7 +2281,7 @@
   }
  },
  {
-  "name": "inbox.switched#n/010",
+  "name": "inbox.switched#o/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000（已重新核验目标身份；旧的未发送消息已暂停，未重发）（已切换到 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa；旧消息已暂停未重发 1000000 条）",
   "displayMessage": {

@@ -15,6 +15,7 @@ extension BridgeDisplayMessage {
         "inbox.switch.target_is_member": "",
         "inbox.switched": "id:t,rev:n,reverified?:n,reverifiedPaused?:n,swapped?:t,swappedPaused?:n",
         "inbox.withdrawn": "",
+        "inbox.withdraw_uncertain": "",
         "native.blocked": "target:t",
         "native.blocked_queue.multi": "target:t,count:n,reason:e/queueReason,name?:t",
         "native.blocked_queue.single": "target:t,reason:e/queueReason,name?:t",
