@@ -11,6 +11,12 @@ public enum IssueTaskPath {
     public static let githubSources = "/v1/issue-tasks/github/sources"
     public static func githubIssue(sourceId: String, number: Int) -> String { "\(githubIssues)/\(sourceId)/\(number)" }
     public static func githubComments(sourceId: String, number: Int) -> String { "\(githubIssue(sourceId: sourceId, number: number))/comments" }
+    // K2b：领取（B3）与历史（B4）。Mac 本机改走 Hook 前缀，同一 body 与应答。
+    public static let history = "/v1/issue-tasks/history"
+    public static func claimCheck(_ id: String) -> String { "/v1/issue-tasks/claims/\(id)/check" }
+    public static func claimRelease(_ id: String) -> String { "/v1/issue-tasks/claims/\(id)/release" }
+    public static func hookClaimCheck(_ id: String) -> String { "/hooks/github/claims/\(id)/check" }
+    public static func hookClaimRelease(_ id: String) -> String { "/hooks/github/claims/\(id)/release" }
 }
 
 /// `GET /v1/issue-tasks/options`。
@@ -132,9 +138,149 @@ public struct IssueTaskDetail: Decodable, Equatable, Sendable {
     public var labels: [IssueTaskLabel]? = nil
     public var createdByViewer: Bool? = nil
     public var assignedToViewer: Bool? = nil
+    /// K2b：领取历史已知（B3）与当前活跃领取；旧 Bridge 缺字段即 nil，领取卡为 unsupported。
+    public var claimHistoryKnown: Bool? = nil
+    public var claim: IssueTaskClaim? = nil
     public var displayTitle: String { IssueTaskPlaceholder.text(title, titlePlaceholder) }
     public var displayBody: String { IssueTaskPlaceholder.text(body, bodyPlaceholder) }
     public var isClosed: Bool { state == "closed" }
+}
+
+// MARK: K2b 领取（A2-plan2b §2.1，B3 契约）
+
+/// 详情里的活跃领取：claimId 为 32 位小写 hex；generation 为正 Int64 十进制字符串，原样回传，不转数字。
+public struct IssueTaskClaim: Codable, Equatable, Sendable {
+    public let claimId: String
+    public let generation: String
+    public let status: String
+    public var targetId: String? = nil
+    public var holderLabel: String? = nil
+    /// UTC 毫秒。
+    public var lastCheckedAt: Int64? = nil
+    public var state: IssueTaskClaimState { IssueTaskClaimState(rawValue: status) ?? .unknown }
+    public var lastChecked: Date? { lastCheckedAt.map { Date(timeIntervalSince1970: Double($0) / 1000) } }
+}
+
+public enum IssueTaskClaimState: String, Sendable {
+    case holding, needsCheck = "needs_check", targetInvalid = "target_invalid", unknown
+}
+
+/// check / release 的 200 应答。已释放时省略 status；仍持有时带与卡片同枚举的 status。
+public struct IssueTaskClaimResult: Decodable, Equatable, Sendable {
+    public let released: Bool
+    public let cancelledCount: Int
+    public let mayStillRun: Bool
+    public var lastCheckedAt: Int64? = nil
+    public var status: String? = nil
+}
+
+/// 领取写请求的请求体。BridgeClient 与 Mac 的 HookClient 共用，保证与 Bridge 的严格解析一致（键按字典序）。
+public enum IssueTaskClaimBody {
+    public static func validClaimId(_ s: String) -> Bool { s.range(of: "^[0-9a-f]{32}$", options: .regularExpression) != nil }
+    public static func validGeneration(_ s: String) -> Bool { s.range(of: "^[1-9][0-9]{0,18}$", options: .regularExpression) != nil }
+
+    private struct Check: Encodable { let generation: String }
+    private struct Release: Encodable { let generation: String; let confirmed = true }
+
+    /// `{"generation":"N"}`。调用方须先用 validGeneration 校验。
+    public static func check(generation: String) -> Data { encode(Check(generation: generation)) }
+    /// `{"confirmed":true,"generation":"N"}`。confirmed 恒为 true，只在用户二次确认后发出。
+    public static func release(generation: String) -> Data { encode(Release(generation: generation)) }
+
+    private static func encode<T: Encodable>(_ value: T) -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return (try? encoder.encode(value)) ?? Data()
+    }
+}
+
+// MARK: K2b 历史（A2-plan2b H2–H4，B4 契约）
+
+/// `GET /v1/issue-tasks/history` 的一页。`manualOnly` 为真表示本页因无可信账号且未筛选而只含手工记录（B4 Owner 采纳）。
+public struct IssueTaskHistoryPage: Decodable, Equatable, Sendable {
+    public let items: [IssueTaskHistoryItem]
+    /// 末页为 null；非末页为不透明游标。
+    public let nextCursor: String?
+    public var manualOnly: Bool? = nil
+}
+
+public struct IssueTaskHistoryItem: Decodable, Equatable, Sendable, Identifiable {
+    public enum Kind: Equatable, Sendable { case hidden, manual, github, unknown }
+    public struct Source: Decodable, Equatable, Sendable {
+        public let kind: String
+        public var sourceId: String? = nil
+        public var number: Int? = nil
+        public var url: String? = nil
+    }
+    public struct Target: Decodable, Equatable, Sendable {
+        public let id: String
+        public var label: String? = nil
+        public let available: Bool
+    }
+
+    /// 只作 UI 行键，不能用于详情或管理操作。
+    public let id: String
+    /// UTC 毫秒。
+    public let acceptedAt: Int64
+    public let dispatchState: String
+    public let sourceHidden: Bool
+    public var source: Source? = nil
+    public var target: Target? = nil
+    public var intent: String? = nil
+    public var eventKey: String? = nil
+    public var claim: IssueTaskClaim? = nil
+    /// 只在确实归因到这一条时为 true；没有这个字段表示不归因。
+    public var claimReleased: Bool? = nil
+
+    public var kind: Kind {
+        if sourceHidden { return .hidden }
+        switch source?.kind {
+        case "manual": return .manual
+        case "github": return .github
+        default: return .unknown
+        }
+    }
+    public var phase: IssueTaskHistoryPhase { IssueTaskHistoryPhase(dispatchState) }
+    public var accepted: Date { Date(timeIntervalSince1970: Double(acceptedAt) / 1000) }
+}
+
+public struct IssueTaskHistoryQuery: Equatable, Sendable {
+    /// 默认 20；超出 1–50 的值在这里截到区间内，不发非法参数。
+    public let limit: Int
+    /// 16 位小写 hex；nil 表示不筛选。
+    public let sourceId: String?
+
+    public init(limit: Int = 20, sourceId: String? = nil) {
+        self.limit = min(50, max(1, limit))
+        self.sourceId = sourceId
+    }
+}
+
+/// 历史的恢复：游标失效（409）从首屏重来；仓库不在允许清单（404）清掉筛选。
+public enum IssueTaskHistoryRecovery: Equatable, Sendable { case restartFirstPage, clearSourceFilter, none }
+
+public extension IssueTaskHistoryRecovery {
+    static func forError(_ error: Error) -> IssueTaskHistoryRecovery {
+        guard case let .http(_, code, _, _)? = error as? IssueTaskError else { return .none }
+        switch code {
+        case "source_changed": return .restartFirstPage
+        case "not_found": return .clearSourceFilter
+        default: return .none
+        }
+    }
+}
+
+public extension IssueTaskHistoryQuery {
+    /// 分页 key（H4）：换筛选或 limit 即换 key，在途旧页作废。
+    var pagerKey: String { "history|\(sourceId ?? "*")|\(limit)" }
+}
+
+public extension IssueTaskPager where Item == IssueTaskHistoryItem {
+    /// 历史页：游标原样进入下一页；hasMore 由 nextCursor 决定（末页为 null）。
+    @discardableResult
+    mutating func accept(_ p: IssueTaskHistoryPage, for r: Request) -> Bool {
+        accept(p.items, hasMore: p.nextCursor != nil, nextCursor: p.nextCursor, for: r)
+    }
 }
 
 /// `POST /v1/issue-tasks/preview` 的结果：`text` 是待发的完整正文，确认时只回传 `textDigest`。
@@ -388,8 +534,35 @@ public enum IssueTaskRules {
 
     /// 领取接口的固定文案（K2b 接线；not_found 只在领取接口上使用，通用的 not_found 不变）。
     public static func claimCopy(forCode code: String) -> String {
-        code == "not_found" ? KitL10n.string("找不到这个领取，可能已经释放。") : copy(forCode: code)
+        switch code {
+        case "not_found": KitL10n.string("找不到这个领取，可能已经释放。")
+        case "claim_changed": KitL10n.string("领取状态已变化，请刷新后再试。")
+        case "claim_check_busy": KitL10n.string("正在核对这个领取，请稍后再试。")
+        case "source_changed": KitL10n.string("来源或账号已变化，请刷新后再核对。")
+        // 客户端自身判定：旧 Bridge 没有领取路由（OutcomeMapper 的 .unsupported）。
+        case "bridge_unsupported": KitL10n.string("这台 Bridge 还不支持领取，请升级 Bridge。")
+        case "github_source_management_required", "read_only", "device_paused", "busy", "source_unavailable", "shutting_down", "unauthorized":
+            copy(forCode: code)
+        // 其余码（400、500 或未知）不借用派发语境的文案。
+        default: KitL10n.string("领取失败，请刷新后再试。")
+        }
     }
+
+    // MARK: K2b 能力位（H1）：只认 templateVersion == 1；intents 与 Kit 的顺序取交集，交集为空回落 implement。
+
+    public static func dispatchV2(_ o: IssueTaskOptions?) -> Bool { o?.issueDispatchV2?.templateVersion == 1 }
+
+    public static func intents(_ o: IssueTaskOptions?) -> [IssueTaskIntent] {
+        guard dispatchV2(o), let cap = o?.issueDispatchV2 else { return [.implement] }
+        let declared = Set(cap.intents)
+        let supported = IssueTaskIntent.allCases.filter { declared.contains($0.rawValue) }
+        return supported.isEmpty ? [.implement] : supported
+    }
+
+    /// 领取支持需要能力位与详情字段共同成立（Q1）；这里只判能力位。
+    public static func claimsSupported(_ o: IssueTaskOptions?) -> Bool { o?.issueDispatchV2?.claims == true && dispatchV2(o) }
+
+    public static func historySupported(_ o: IssueTaskOptions?) -> Bool { o?.issueDispatchV2?.history == true && dispatchV2(o) }
 
     /// 413：带了评论时单独提示，说明是评论导致超限（不自动截断）。
     public static func tooLargeCopy(hasComments: Bool) -> String {
