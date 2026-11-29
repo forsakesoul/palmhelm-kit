@@ -341,3 +341,20 @@ import Testing
         #expect(!IssueTaskHistoryActions.canOpenTask(hidden))
     }
 }
+
+@Suite struct IssueTaskGenerationTests {
+    @Test func generationRejectsOverflowAndAcceptsInt64Range() {
+        #expect(IssueTaskClaimBody.validGeneration("1"))
+        #expect(IssueTaskClaimBody.validGeneration("9223372036854775807"), "Int64 最大值须接受")
+        #expect(!IssueTaskClaimBody.validGeneration("9999999999999999999"), "19 位溢出须拒绝")
+        #expect(!IssueTaskClaimBody.validGeneration("0"))
+        #expect(!IssueTaskClaimBody.validGeneration("+5"))
+        #expect(!IssueTaskClaimBody.validGeneration("05"))
+    }
+}
+
+@Suite struct IssueTaskClaimChangedTests {
+    @Test func claimChangedRefreshesDetail() {
+        #expect(IssueTaskFlow.recovery(for: "claim_changed") == .refreshDetail)
+    }
+}

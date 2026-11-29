@@ -177,7 +177,10 @@ public struct IssueTaskClaimResult: Decodable, Equatable, Sendable {
 /// 领取写请求的请求体。BridgeClient 与 Mac 的 HookClient 共用，保证与 Bridge 的严格解析一致（键按字典序）。
 public enum IssueTaskClaimBody {
     public static func validClaimId(_ s: String) -> Bool { s.range(of: "^[0-9a-f]{32}$", options: .regularExpression) != nil }
-    public static func validGeneration(_ s: String) -> Bool { s.range(of: "^[1-9][0-9]{0,18}$", options: .regularExpression) != nil }
+    public static func validGeneration(_ s: String) -> Bool {
+        guard s.range(of: "^[1-9][0-9]{0,18}$", options: .regularExpression) != nil else { return false }
+        return Int64(s).map { String($0) == s } ?? false // 19 位的溢出值 Int64 解析失败，拒绝
+    }
 
     private struct Check: Encodable { let generation: String }
     private struct Release: Encodable { let generation: String; let confirmed = true }

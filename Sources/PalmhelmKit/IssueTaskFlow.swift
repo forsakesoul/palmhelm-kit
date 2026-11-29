@@ -17,6 +17,9 @@ public protocol IssueTaskTransport: Sendable {
     func issueTaskClaimCheck(claimId: String, generation: String) async throws -> IssueTaskClaimResult
     func issueTaskClaimRelease(claimId: String, generation: String) async throws -> IssueTaskClaimResult
     func issueTaskHistory(_ query: IssueTaskHistoryQuery, cursor: String?) async throws -> IssueTaskHistoryPage
+    /// 来源写方法（Kit O1-018）：远程路径经此注入，测试替身可替换；旧实现不支持时按 unsupported 处理。
+    func addSource(repo: String) async throws -> IssueTaskSourceResult
+    func removeSource(sourceId: String, generation: String) async throws -> IssueTaskSourceResult
 }
 
 public extension IssueTaskTransport {
@@ -27,6 +30,12 @@ public extension IssueTaskTransport {
         throw IssueTaskError.unsupported
     }
     func issueTaskHistory(_ query: IssueTaskHistoryQuery, cursor: String?) async throws -> IssueTaskHistoryPage {
+        throw IssueTaskError.unsupported
+    }
+    func addSource(repo: String) async throws -> IssueTaskSourceResult {
+        throw IssueTaskError.unsupported
+    }
+    func removeSource(sourceId: String, generation: String) async throws -> IssueTaskSourceResult {
         throw IssueTaskError.unsupported
     }
 
@@ -44,7 +53,14 @@ public extension IssueTaskTransport {
     }
 }
 
-extension BridgeClient: IssueTaskTransport {}
+extension BridgeClient: IssueTaskTransport {
+    public func addSource(repo: String) async throws -> IssueTaskSourceResult {
+        try await issueTaskAddSource(repo: repo)
+    }
+    public func removeSource(sourceId: String, generation: String) async throws -> IssueTaskSourceResult {
+        try await issueTaskRemoveSource(sourceId: sourceId, generation: generation)
+    }
+}
 
 /// 失败后的恢复动作：作废预览、重新读取来源或选项，由用户显式重新预览或重选（不悄悄续用旧身份）。
 public enum IssueTaskRecovery: Codable, Equatable, Sendable {
@@ -91,7 +107,7 @@ public enum IssueTaskFlow {
         case "source_changed": return .refreshDetail
         case "destination_changed", "target_unavailable": return .refreshOptions
         case "preview_changed", "stale_request": return .repreview
-        case "issue_claimed": return .refreshDetail
+        case "issue_claimed", "claim_changed": return .refreshDetail
         default: return .none
         }
     }
