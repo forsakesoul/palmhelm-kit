@@ -265,3 +265,62 @@ import Testing
         #expect(try keys(#require(d.previewRequest()))["templateLanguage"] as? String == "zh")
     }
 }
+
+// #160 Kit 第一部分：新增字段的解码与旧 Bridge 兼容。
+@Suite struct IssueTaskDecodeCompatTests {
+    static let newOptionsJSON = #"""
+    {"createSupported":true,"dispatchEnabled":true,
+     "github":{"available":true,"createSupported":true,"sourceManagementSupported":true,"canManageSources":true,"viewerKnown":true,"readV2Supported":true,"discoveredRepos":["ghost/secret-repo"]},
+     "sources":[{"sourceId":"0123456789abcdef","repo":"octo/handoff"}],
+     "recommendFor":"0123456789abcdef",
+     "targets":[{"targetId":"target:a","label":"app · design","destinationVersion":"abc","reason":null,"displayName":"app · design","engine":"claude","pane":"w6G:p5","repoMatch":true,"lastDispatchedForRepo":1770000000000},
+                {"targetId":"target:b","label":"app · execute","destinationVersion":"def","reason":null,"displayName":"app · execute","repoMatch":false,"lastDispatchedForRepo":null,"displayNamePlaceholder":"sensitive"}],
+     "maxPromptUnits":8000}
+    """#
+
+    @Test func oldBridgeSampleDecodesWithNilExtensions() throws {
+        let o = try JSONDecoder().decode(IssueTaskOptions.self, from: Data(IssueTasksTests.optionsJSON.utf8))
+        #expect(o.github.readV2 == false && o.github.readV2Supported == nil && o.github.discoveredRepos == nil)
+        #expect(o.recommendFor == nil)
+        #expect(o.targets[0].displayTitle == o.targets[0].displayLabel)
+        #expect(o.targets[0].repoMatch == nil && o.targets[0].lastDispatchedForRepo == nil)
+    }
+
+    @Test func newBridgeSampleDecodes() throws {
+        let o = try JSONDecoder().decode(IssueTaskOptions.self, from: Data(Self.newOptionsJSON.utf8))
+        #expect(o.github.readV2 && o.github.canManageSources == true && o.github.viewerKnown == true)
+        #expect(o.github.discoveredRepos == ["ghost/secret-repo"])
+        #expect(o.recommendFor == "0123456789abcdef")
+        #expect(o.targets[0].lastDispatchedForRepo == 1770000000000 && o.targets[1].lastDispatchedForRepo == nil)
+        #expect(o.targets[0].displayTitle == "app · design" && o.targets[0].engine == "claude" && o.targets[0].pane == "w6G:p5")
+        #expect(o.targets[1].displayTitle == KitL10n.string("（已隐藏）"))
+    }
+
+    @Test func commentPageDecodesPlaceholdersAndAttachments() throws {
+        let json = #"""
+        {"items":[
+          {"id":"1","author":"a","body":"hi","createdAt":"c","updatedAt":"u","url":null,"attachments":[{"url":"https://example.com/x.png"}],"selectable":true},
+          {"id":"2","author":"b","body":"","createdAt":"c","updatedAt":"u","url":"https://github.com/o/r/issues/1#issuecomment-2","attachments":[],"selectable":false,"placeholder":"sensitive"}],
+         "hasMore":true,"nextCursor":"cursor-1"}
+        """#
+        let page = try JSONDecoder().decode(IssueTaskCommentPage.self, from: Data(json.utf8))
+        #expect(page.items[0].url == nil && page.items[0].attachments.first?.url == "https://example.com/x.png")
+        #expect(page.items[1].isPlaceholder && page.items[1].placeholder == "sensitive")
+        #expect(page.hasMore && page.nextCursor == "cursor-1")
+    }
+
+    @Test func failureDecodesReason() {
+        let e = IssueTaskError.failure(status: 404, body: Data(#"{"error":"not_found","reason":"repo_unreadable"}"#.utf8), optionsRoute: false)
+        #expect(e == .http(status: 404, code: "not_found", reason: "repo_unreadable"))
+        let plain = IssueTaskError.failure(status: 404, body: Data(#"{"error":"not_found"}"#.utf8), optionsRoute: false)
+        #expect(plain == .http(status: 404, code: "not_found", reason: nil))
+        #expect(IssueTaskError.failure(status: 404, body: Data(), optionsRoute: true) == .unsupported)
+    }
+
+    @Test func sourceMutationDecodes() throws {
+        let added = try JSONDecoder().decode(IssueTaskSourceResult.self, from: Data(#"{"source":{"sourceId":"0123456789abcdef","repo":"octo/handoff","generation":"7"},"sourceGeneration":"7"}"#.utf8))
+        #expect(added.source?.generation == "7" && added.sourceGeneration == "7" && added.removed == nil)
+        let removed = try JSONDecoder().decode(IssueTaskSourceResult.self, from: Data(#"{"removed":true,"sourceGeneration":"8"}"#.utf8))
+        #expect(removed.removed == true && removed.source == nil)
+    }
+}

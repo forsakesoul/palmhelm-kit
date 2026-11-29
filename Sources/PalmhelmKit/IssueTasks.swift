@@ -8,7 +8,9 @@ public enum IssueTaskPath {
     public static let githubIssues = "/v1/issue-tasks/github/issues"
     public static let preview = "/v1/issue-tasks/preview"
     public static let create = "/v1/issue-tasks"
+    public static let githubSources = "/v1/issue-tasks/github/sources"
     public static func githubIssue(sourceId: String, number: Int) -> String { "\(githubIssues)/\(sourceId)/\(number)" }
+    public static func githubComments(sourceId: String, number: Int) -> String { "\(githubIssue(sourceId: sourceId, number: number))/comments" }
 }
 
 /// `GET /v1/issue-tasks/options`。
@@ -22,6 +24,8 @@ public struct IssueTaskOptions: Decodable, Equatable, Sendable {
     public let maxPromptUnits: Int
     /// Bridge 0.3.11 起给出（["zh","en"]）；缺失 = 旧 Bridge，只会生成中文模板。未知成员原样保留、不影响解码。
     public let templateLanguages: [String]?
+    /// 会话推荐（#160 Bridge-C）：仅当请求带的 sourceId 与此相同时推荐才有效；缺失或不同即无推荐。
+    public var recommendFor: String? = nil
 }
 
 /// 任务模板（Bridge 生成的固定外壳）的语言；只影响模板，不翻译 Issue 标题/正文/附言。
@@ -33,6 +37,14 @@ public struct IssueTaskGitHub: Decodable, Equatable, Sendable {
     public let reason: String?
     /// GitHub 来源是否可用（gh 可用且允许列表非空）；与手工需求的 `createSupported` 分开（spec §3）。
     public let createSupported: Bool
+    /// 以下字段均可选：旧 Bridge 不给出时为 nil（Bridge-A/C 起给出）。
+    public var sourceManagementSupported: Bool? = nil
+    public var canManageSources: Bool? = nil
+    public var viewerKnown: Bool? = nil
+    public var readV2Supported: Bool? = nil
+    /// 只有管理方在 `discover=1` 时才会收到。
+    public var discoveredRepos: [String]? = nil
+    public var readV2: Bool { readV2Supported == true }
 }
 
 public struct IssueTaskSource: Decodable, Equatable, Hashable, Sendable {
@@ -48,8 +60,18 @@ public struct IssueTaskTarget: Decodable, Equatable, Hashable, Sendable {
     public let reason: String?
     /// "sensitive"：label 被 Bridge 的敏感规则替换成占位，客户端显示本地化占位（label 不是真名，不可当数据用）。
     public var labelPlaceholder: String? = nil
+    /// Bridge-C 起的显示名（agent 与项目同名时只为项目名）；旧 Bridge 为 nil，回落到 label。
+    public var displayName: String? = nil
+    public var displayNamePlaceholder: String? = nil
+    public var engine: String? = nil
+    public var pane: String? = nil
+    /// 只有 options 带 recommendFor 时才有：目标的仓库与来源一致，或最近派发时刻（UTC 毫秒，无则 nil）。
+    public var repoMatch: Bool? = nil
+    public var lastDispatchedForRepo: Int64? = nil
     public var usable: Bool { destinationVersion != nil }
     public var displayLabel: String { IssueTaskPlaceholder.text(label, labelPlaceholder) }
+    /// 显示名：新 Bridge 用 displayName（含占位），旧 Bridge 回落到 displayLabel。
+    public var displayTitle: String { displayName.map { IssueTaskPlaceholder.text($0, displayNamePlaceholder) } ?? displayLabel }
 }
 
 /// Bridge 对 Issue 来源字段的敏感占位标记（`<field>Placeholder:"sensitive"`）：只用于显示，被占位的值不可作为可派发正文。
@@ -61,6 +83,10 @@ public enum IssueTaskPlaceholder {
 public struct IssueTaskListPage: Decodable, Equatable, Sendable {
     public let items: [IssueTaskListItem]
     public let page: Int
+    /// Bridge-A 起的增量；旧 Bridge 缺失即 nil（hasMore 为 nil 时由 IssueTaskIssueList 按旧 Bridge 规则推断）。
+    public var viewerKnown: Bool? = nil
+    public var hasMore: Bool? = nil
+    public var nextPage: Int? = nil
 }
 
 public struct IssueTaskListItem: Decodable, Equatable, Hashable, Sendable, Identifiable {
@@ -71,6 +97,9 @@ public struct IssueTaskListItem: Decodable, Equatable, Hashable, Sendable, Ident
     public let updatedAt: String
     public let url: String
     public var titlePlaceholder: String? = nil
+    public var labels: [IssueTaskLabel]? = nil
+    public var createdByViewer: Bool? = nil
+    public var assignedToViewer: Bool? = nil
     public var displayTitle: String { IssueTaskPlaceholder.text(title, titlePlaceholder) }
     public var isClosed: Bool { state == "closed" }
 }
@@ -86,6 +115,9 @@ public struct IssueTaskDetail: Decodable, Equatable, Sendable {
     public let sourceVersion: String
     public var titlePlaceholder: String? = nil
     public var bodyPlaceholder: String? = nil
+    public var labels: [IssueTaskLabel]? = nil
+    public var createdByViewer: Bool? = nil
+    public var assignedToViewer: Bool? = nil
     public var displayTitle: String { IssueTaskPlaceholder.text(title, titlePlaceholder) }
     public var displayBody: String { IssueTaskPlaceholder.text(body, bodyPlaceholder) }
     public var isClosed: Bool { state == "closed" }
@@ -165,7 +197,8 @@ public struct IssueTaskRequest: Encodable, Equatable, Sendable {
 
 /// 写接口的业务错误（HTTP 非 2xx）。`code` 是 Bridge 的固定错误码；旧 Bridge 没有该路由时为 404 且无码。
 public enum IssueTaskError: Error, Equatable, Sendable {
-    case http(status: Int, code: String?)
+    /// `reason` 只在读取路径出现（Bridge-A 起）：固定的 GitHub 原因码，不含原始输出。
+    case http(status: Int, code: String?, reason: String? = nil)
     /// 旧 Bridge：options 路由本身 404（没有 issue-task 路由）。只由 options 请求产生，不与 Issue 的合法 404 混淆（A1-187 R3）。
     case unsupported
     public var isUnsupportedBridge: Bool { self == .unsupported }
@@ -173,8 +206,9 @@ public enum IssueTaskError: Error, Equatable, Sendable {
     /// 把 HTTP 失败映射为 Kit 的错误。options 路由的 404 一律是旧 Bridge；其它路由保留固定错误码。
     public static func failure(status: Int, body: Data, optionsRoute: Bool) -> IssueTaskError {
         if optionsRoute, status == 404 { return .unsupported }
-        struct Body: Decodable { let error: String? }
-        return .http(status: status, code: (try? JSONDecoder().decode(Body.self, from: body))?.error)
+        struct Body: Decodable { let error: String?; let reason: String? }
+        let decoded = try? JSONDecoder().decode(Body.self, from: body)
+        return .http(status: status, code: decoded?.error, reason: decoded?.reason)
     }
 }
 
@@ -219,7 +253,7 @@ public enum IssueTaskRules {
     public static func errorCopy(_ error: Error) -> String {
         guard let e = error as? IssueTaskError else { return KitL10n.string("派发失败，消息没有发出。") }
         if e.isUnsupportedBridge { return upgradeCopy }
-        guard case let .http(_, code) = e, let code else { return KitL10n.string("派发失败，消息没有发出。") }
+        guard case let .http(_, code, _) = e, let code else { return KitL10n.string("派发失败，消息没有发出。") }
         return copy(forCode: code)
     }
 
@@ -268,8 +302,15 @@ public enum IssueTaskRules {
         case "not_found": return KitL10n.string("找不到这个 Issue，或它不在允许的来源仓库里。")
         case "shutting_down": return KitL10n.string("Bridge 正在停止，请稍后再试。")
         case "unauthorized": return KitL10n.string("连接已失效，请重新配对。")
+        case "github_source_management_required": return KitL10n.string("这台设备还不能管理 GitHub 来源。")
         default: return KitL10n.string("派发失败，消息没有发出。")
         }
+    }
+
+    /// 来源增删的失败文案。`source_changed` 在这里指来源清单已变化，与派发预览的 `source_changed` 含义不同，所以不放进 `copy(forCode:)`。
+    public static func sourceRemovalCopy(forCode code: String?) -> String {
+        if code == "source_changed" { return KitL10n.string("来源清单已变化，请刷新后重试。") }
+        return code.map(copy(forCode:)) ?? KitL10n.string("派发失败，消息没有发出。")
     }
 
     /// gh 不可用时的固定说明（只指引到 Mac 终端，不替用户安装或登录）。
@@ -386,4 +427,63 @@ public struct IssueTaskDraft: Equatable, Sendable {
                            referenceUrl: referenceUrl.isEmpty ? nil : referenceUrl)
         }
     }
+}
+
+/// Issue 标签（Bridge-A 起）。颜色为 GitHub 的十六进制字符串，原样显示。
+public struct IssueTaskLabel: Decodable, Equatable, Hashable, Sendable {
+    public let name: String
+    public let color: String
+}
+
+/// 列表的状态筛选（只读开放与已关闭）。rawValue 即请求参数值。
+public enum IssueTaskIssueState: String, Sendable { case open, closed }
+
+/// `GET .../comments?cursor=`：一页评论。`nextCursor` 为 nil 表示没有可续的游标。
+public struct IssueTaskCommentPage: Decodable, Equatable, Sendable {
+    public let items: [IssueTaskComment]
+    public let hasMore: Bool
+    public let nextCursor: String?
+}
+
+public struct IssueTaskComment: Decodable, Equatable, Sendable, Identifiable {
+    public let id: String
+    public let author: String
+    public let body: String
+    public let createdAt: String
+    public let updatedAt: String
+    public let url: String?
+    public let attachments: [IssueTaskAttachment]
+    public let selectable: Bool
+    /// 敏感、不可用或过长时 Bridge 给出的占位标记：sensitive / unavailable / too_large。
+    public var placeholder: String? = nil
+    /// 占位评论只显示本地化固定文案，不使用 Bridge 给出的中文占位原文。
+    public var displayBody: String { placeholder.map(IssueTaskCopy.commentPlaceholder) ?? body }
+    public var isPlaceholder: Bool { placeholder != nil }
+}
+
+public struct IssueTaskAttachment: Decodable, Equatable, Sendable { public let url: String }
+
+/// options 的查询参数；全为默认值时与旧请求逐字相同。
+public struct IssueTaskOptionsQuery: Equatable, Sendable {
+    public var recheck = false
+    public var sourceId: String? = nil
+    public var discover = false
+    public init(recheck: Bool = false, sourceId: String? = nil, discover: Bool = false) {
+        self.recheck = recheck
+        self.sourceId = sourceId
+        self.discover = discover
+    }
+}
+
+/// `POST /v1/issue-tasks/github/sources` 与 `DELETE .../{sourceId}?generation=` 的应答（Q7）。
+/// 添加时带回 `source`；删除时带回 `removed`。两者都带 `sourceGeneration`（字符串）。
+public struct IssueTaskSourceResult: Decodable, Equatable, Sendable {
+    public struct Source: Decodable, Equatable, Hashable, Sendable {
+        public let sourceId: String
+        public let repo: String
+        public let generation: String
+    }
+    public let source: Source?
+    public let removed: Bool?
+    public let sourceGeneration: String
 }

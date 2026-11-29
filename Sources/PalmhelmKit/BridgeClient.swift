@@ -439,11 +439,44 @@ public actor BridgeClient {
     // MARK: #21 Issue 任务（S2）：读取走 GET，写入走 POST；失败保留 Bridge 的固定错误码（IssueTaskError）。
 
     public func issueTaskOptions() async throws -> IssueTaskOptions {
-        try await issueCall("GET", IssueTaskPath.options, optionsRoute: true)
+        try await issueTaskOptions(IssueTaskOptionsQuery())
+    }
+
+    /// options 的查询参数只在设置了时附加；全为默认值时与 `issueTaskOptions()` 的请求逐字相同。
+    public func issueTaskOptions(_ q: IssueTaskOptionsQuery) async throws -> IssueTaskOptions {
+        var query: [URLQueryItem] = []
+        if q.recheck { query.append(URLQueryItem(name: "recheck", value: "1")) }
+        if let sourceId = q.sourceId { query.append(URLQueryItem(name: "sourceId", value: sourceId)) }
+        if q.discover { query.append(URLQueryItem(name: "discover", value: "1")) }
+        return try await issueCall("GET", IssueTaskPath.options, query: query, optionsRoute: true)
     }
 
     public func issueTaskList(sourceId: String, page: Int) async throws -> IssueTaskListPage {
-        try await issueCall("GET", IssueTaskPath.githubIssues, query: [URLQueryItem(name: "sourceId", value: sourceId), URLQueryItem(name: "page", value: String(page))])
+        try await issueTaskList(sourceId: sourceId, state: .open, page: page)
+    }
+
+    /// `.open` 不附加 state（与旧请求逐字相同）；`.closed` 附加 `state=closed`。
+    public func issueTaskList(sourceId: String, state: IssueTaskIssueState, page: Int) async throws -> IssueTaskListPage {
+        var query = [URLQueryItem(name: "sourceId", value: sourceId), URLQueryItem(name: "page", value: String(page))]
+        if state == .closed { query.append(URLQueryItem(name: "state", value: "closed")) }
+        return try await issueCall("GET", IssueTaskPath.githubIssues, query: query)
+    }
+
+    /// 评论的一页。cursor 为 nil 时不附加；有值时交给 URLComponents 编码，不自行拼接。
+    public func issueTaskComments(sourceId: String, number: Int, cursor: String?) async throws -> IssueTaskCommentPage {
+        let query = cursor.map { [URLQueryItem(name: "cursor", value: $0)] } ?? []
+        return try await issueCall("GET", IssueTaskPath.githubComments(sourceId: sourceId, number: number), query: query)
+    }
+
+    /// 允许读取一个仓库（Q7，Bridge-0 的 POST）。仓库名的规范化与校验在 Bridge。
+    public func issueTaskAddSource(repo: String) async throws -> IssueTaskSourceResult {
+        try await issueCall("POST", IssueTaskPath.githubSources, body: try JSONEncoder().encode(["repo": repo]))
+    }
+
+    /// 撤销一个来源（Q7，DELETE）：必须带当前代次；sourceId 只接受 16 位小写十六进制。
+    public func issueTaskRemoveSource(sourceId: String, generation: Int64) async throws -> IssueTaskSourceResult {
+        guard sourceId.count == 16, sourceId.allSatisfy({ "0123456789abcdef".contains($0) }) else { throw BridgeError.badURL }
+        return try await issueCall("DELETE", IssueTaskPath.githubSources + "/" + sourceId, query: [URLQueryItem(name: "generation", value: String(generation))])
     }
 
     public func issueTaskDetail(sourceId: String, number: Int) async throws -> IssueTaskDetail {

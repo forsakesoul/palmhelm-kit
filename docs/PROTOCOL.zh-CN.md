@@ -265,13 +265,18 @@ APNs token为64位十六进制（Kit要求小写，服务端规范化大小写�
 
 这些端点为可选功能。**options路由本身**404时，Kit视为不支持；某个具体Issue的404不是同一信号。
 
+读取路径的增量：`github.readV2Supported`用作能力探测（缺失即旧 Bridge）。第 5 页的`hasMore`恒为 false，客户端应把第 5 页当作上限而不是列表末尾。评论接口返回 409 `source_changed` 时从首屏重新读取。`recommendFor`只有等于请求的`sourceId`时推荐才有效。
+
 | 路由 | 形状 |
 | --- | --- |
-| GET `/v1/issue-tasks/options` | `{createSupported,dispatchEnabled,github:{available,reason?,createSupported},sources:[{sourceId,repo}],targets:[{targetId,label,destinationVersion?,reason?,labelPlaceholder?}],maxPromptUnits,templateLanguages?}` |
-| GET `/v1/issue-tasks/github/issues?sourceId=...&page=1` | `{items:[{number,title,state,updatedAt,url,titlePlaceholder?}],page}` |
-| GET `/v1/issue-tasks/github/issues/{sourceId}/{number}` | `{number,title,state,updatedAt,url,body,sourceVersion,titlePlaceholder?,bodyPlaceholder?}` |
+| GET `/v1/issue-tasks/options?recheck=1&sourceId=...&discover=1` | `{createSupported,dispatchEnabled,github:{available,reason?,createSupported,sourceManagementSupported?,canManageSources?,viewerKnown?,readV2Supported?,discoveredRepos?},sources:[{sourceId,repo}],recommendFor?,targets:[{targetId,label,destinationVersion?,reason?,labelPlaceholder?,displayName,displayNamePlaceholder?,engine?,pane?,repoMatch?,lastDispatchedForRepo?}],maxPromptUnits,templateLanguages?}`；`repoMatch`与`lastDispatchedForRepo`（UTC 毫秒或 null）只在有`recommendFor`时出现 |
+| GET `/v1/issue-tasks/github/issues?sourceId=...&page=1&state=open\|closed` | `{items:[{number,title,state,updatedAt,url,titlePlaceholder?,labels?,createdByViewer?,assignedToViewer?}],page,viewerKnown?,hasMore?,nextPage?}` |
+| GET `/v1/issue-tasks/github/issues/{sourceId}/{number}` | `{number,title,state,updatedAt,url,body,sourceVersion,titlePlaceholder?,bodyPlaceholder?,labels?,createdByViewer?,assignedToViewer?}` |
+| GET `/v1/issue-tasks/github/issues/{sourceId}/{number}/comments?cursor=...` | `{items:[{id,author,body,createdAt,updatedAt,url?,attachments:[{url}],selectable,placeholder?}],hasMore,nextCursor?}`；`placeholder`为`sensitive`、`unavailable`或`too_large` |
 | POST `/v1/issue-tasks/preview` | control；请求见下；返回`{text,textDigest,destinationVersion,sourceVersion?}` |
 | POST `/v1/issue-tasks` | control；同请求另加clientMsgId/textDigest；202 `{accepted,eventKey}` |
+| POST `/v1/issue-tasks/github/sources` | control；请求体`{"repo":"owner/repo"}`；返回`{source:{sourceId,repo,generation},sourceGeneration}`；无来源管理能力的设备返回`github_source_management_required` |
+| DELETE `/v1/issue-tasks/github/sources/{sourceId}?generation=N` | control；返回`{removed,sourceGeneration}`；代次过期返回`source_changed` |
 
 预览请求为 `{targetId,destinationVersion,source,instructions?,ackClosed?,templateLanguage?}`。source为 `{kind:"github",sourceId,number,version}` 或 `{kind:"manual",title,description?,referenceUrl?}`。来源/目的地版本是不透明值，从最新options/detail/preview原样取得版本和摘要，不由展示名生成。手工标题非空、单行、最多200码元，完整服务端拼接正文受maxPromptUnits约束。参考链接仅接受规范的HTTPS GitHub Issue URL。来源占位只供显示，不能作为可派发内容。
 

@@ -11649,6 +11649,1302 @@
         }
       },
       "shouldGenerateSymbols": false
+    },
+    "没找到 GitHub CLI": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub CLI not found"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没找到 GitHub CLI"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "在 Mac 上安装 gh，完成后点「重新检查」。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install gh on this Mac, then choose Check Again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Mac 上安装 gh，完成后点「重新检查」。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "请在 Mac 上安装 GitHub CLI（gh），完成后点「重新检查」。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install the GitHub CLI (gh) on the Mac, then choose Check Again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 Mac 上安装 GitHub CLI（gh），完成后点「重新检查」。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "gh 的安装位置不安全": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The gh install location isn't safe"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gh 的安装位置不安全"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "Bridge 只使用归你或系统所有、他人不能修改的 gh。请检查 gh 的安装位置和权限，Palmhelm 不会自动修改。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bridge only uses a gh that you or the system own and others can't modify. Check where gh is installed and its permissions; Palmhelm won't change them for you."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bridge 只使用归你或系统所有、他人不能修改的 gh。请检查 gh 的安装位置和权限，Palmhelm 不会自动修改。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "请在 Mac 上检查 gh 的安装位置和权限。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check where gh is installed and its permissions on the Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 Mac 上检查 gh 的安装位置和权限。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "GitHub CLI 未登录": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub CLI isn't signed in"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub CLI 未登录"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "在 Mac 终端运行 gh auth login，完成后点「重新检查」。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run gh auth login in Terminal on this Mac, then choose Check Again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Mac 终端运行 gh auth login，完成后点「重新检查」。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "请在 Mac 上登录 GitHub CLI，完成后点「重新检查」。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to the GitHub CLI on the Mac, then choose Check Again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 Mac 上登录 GitHub CLI，完成后点「重新检查」。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "暂时无法确认 GitHub CLI 状态": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't confirm the GitHub CLI status"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂时无法确认 GitHub CLI 状态"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "点「重新检查」再试一次。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Check Again to try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点「重新检查」再试一次。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "还没有可读取的仓库": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No repositories allowed yet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有可读取的仓库"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "允许读取一个仓库后，就能在这里选 Issue。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow a repository to pick its issues here."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许读取一个仓库后，就能在这里选 Issue。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这台设备还不能管理 GitHub 来源。请在 Mac「设置 → 设备」里为它打开「管理 GitHub 来源」。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device can't manage GitHub sources yet. On the Mac, turn on Manage GitHub Sources for it in Settings → Devices."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备还不能管理 GitHub 来源。请在 Mac「设置 → 设备」里为它打开「管理 GitHub 来源」。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "读不到这个仓库": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't read this repository"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读不到这个仓库"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这台 Mac 上的 gh 账号没有读取权限，或仓库不存在。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The gh account on the Mac can't read it, or it doesn't exist."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 Mac 上的 gh 账号没有读取权限，或仓库不存在。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "读取超时": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading timed out"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取超时"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已加载的内容仍可用，可以重试。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loaded items are still available. You can try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加载的内容仍可用，可以重试。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "GitHub 请求太频繁": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many GitHub requests"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub 请求太频繁"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "请稍后再试。已加载的内容仍可用。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again later. Loaded items are still available."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请稍后再试。已加载的内容仍可用。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "GitHub 读取繁忙": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub is busy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub 读取繁忙"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "内容已更新": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The content changed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内容已更新"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "请从头重新加载。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload from the start."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请从头重新加载。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "没能读取": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没能读取"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "请检查与 Mac 的连接后重试。已加载的内容仍可用。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the connection to the Mac and try again. Loaded items are still available."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查与 Mac 的连接后重试。已加载的内容仍可用。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "请稍后重试。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again later."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请稍后重试。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "重新检查": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check Again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新检查"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "重新加载": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新加载"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "允许读取…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许读取…"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "复制命令": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Command"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制命令"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "正在读取 %@ 的开放 Issue…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading open issues in %@…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在读取 %@ 的开放 Issue…"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "正在读取 %@ 的已关闭 Issue…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading closed issues in %@…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在读取 %@ 的已关闭 Issue…"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "正在加载更多…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading more…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在加载更多…"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已加载 %lld 条 · 匹配 %lld 条": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loaded: %lld · Matching: %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加载 %lld 条 · 匹配 %lld 条"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已加载的 Issue 里没有包含“%@”的标题。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No loaded issue has “%@” in its title."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加载的 Issue 里没有包含“%@”的标题。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已加载的 Issue 里没有符合筛选条件的。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No loaded issue matches these filters."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加载的 Issue 里没有符合筛选条件的。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "清除筛选": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Filters"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除筛选"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "第 %lld 页读取失败。已加载的 %lld 条仍可用。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page %lld failed to load. The %lld loaded issues are still available."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 页读取失败。已加载的 %lld 条仍可用。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已加载全部开放 Issue（%lld 条）。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All open issues loaded (%lld)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加载全部开放 Issue（%lld 条）。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已加载全部已关闭的 Issue（%lld 条）。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All closed issues loaded (%lld)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加载全部已关闭的 Issue（%lld 条）。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已加载 %lld 条（上限）。更早的 Issue 请用 #编号或链接定位。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loaded %lld (limit reached). Use #number or a link to find older issues."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加载 %lld 条（上限）。更早的 Issue 请用 #编号或链接定位。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "%@ 当前没有开放的 Issue。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ has no open issues."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 当前没有开放的 Issue。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "%@ 没有已关闭的 Issue。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ has no closed issues."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 没有已关闭的 Issue。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "看已关闭": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Closed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看已关闭"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "写手工需求": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write a Manual Task"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写手工需求"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "筛选已加载的 Issue，或粘贴链接 / 输入 #编号": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter loaded issues, or paste a link / type #number"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筛选已加载的 Issue，或粘贴链接 / 输入 #编号"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "指派给我": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assigned to Me"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指派给我"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "我创建的": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Created by Me"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我创建的"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "最近更新": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recently Updated"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近更新"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "标签": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Labels"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标签"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "开放": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开放"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已关闭": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已关闭"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "没能确认这台 Mac 上 gh 登录的账号，暂时不能按「我」筛选。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't confirm the gh account on the Mac, so “me” filters are unavailable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没能确认这台 Mac 上 gh 登录的账号，暂时不能按「我」筛选。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "「我」= 这台 Mac 上 gh 登录的 GitHub 账号": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Me” = the GitHub account signed in to gh on the Mac"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「我」= 这台 Mac 上 gh 登录的 GitHub 账号"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "按 #编号或链接定位": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find by #number or link"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 #编号或链接定位"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "%@ 还没允许读取。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ isn't allowed yet."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 还没允许读取。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "请在 Mac 上允许读取这个仓库。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow this repository on the Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 Mac 上允许读取这个仓库。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "请先选择仓库。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a repository first."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先选择仓库。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "（评论含敏感内容，已隐藏）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(Hidden: contains sensitive content)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（评论含敏感内容，已隐藏）"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "（评论正文暂不可用）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(Comment text unavailable)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（评论正文暂不可用）"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "（评论正文过长，已隐藏）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(Hidden: comment too long)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（评论正文过长，已隐藏）"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "还没有评论": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No comments yet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有评论"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已显示全部评论（%lld 条）。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All comments shown (%lld)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已显示全部评论（%lld 条）。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已显示前 %lld 条评论。其余评论请在 GitHub 上查看。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showing the first %lld comments. See the rest on GitHub."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已显示前 %lld 条评论。其余评论请在 GitHub 上查看。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "评论有更新，请从头重新加载。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comments changed. Reload from the start."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "评论有更新，请从头重新加载。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "推荐": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommended"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推荐"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "同一仓库": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same repository"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同一仓库"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "上次派发这个仓库": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last used for this repository"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次派发这个仓库"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "其他会话": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other Sessions"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他会话"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "暂不可用（%lld）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable (%lld)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂不可用（%lld）"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这台设备还不能管理 GitHub 来源。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device can't manage GitHub sources yet."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备还不能管理 GitHub 来源。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "来源清单已变化，请刷新后重试。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The source list changed. Refresh and try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来源清单已变化，请刷新后重试。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
     }
   },
   "version": "1.0"
