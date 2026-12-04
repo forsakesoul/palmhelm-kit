@@ -146,6 +146,89 @@ public actor BridgeClient {
         try await liveActivityCall("DELETE", body: try LiveActivityWire.deleteBody(delete))
     }
 
+    private func validateRelayCredentials() -> RelayCapabilityRequestError? {
+        guard endpoint.transport == .https else { return .insecureTransport }
+        guard let pin = endpoint.spkiSha256 else { return .missingSPKI }
+        guard RelayCapabilityWire.isCanonicalBase64(pin, byteCount: 32) else { return .invalidSPKI }
+        guard let token else { return .missingBearer }
+        guard RelayCapabilityWire.isBearer(token) else { return .invalidBearer }
+        return nil
+    }
+
+    /// 已配对设备读取 Bridge 的 Development relay 公钥。配置错误在发请求前拒绝；传输继续使用本 client 的 pinned session。
+    public func relayCapability() async -> RelayCapabilityOutcome {
+        await relayCapability(expectedEnvironment: .development)
+    }
+
+    /// 已配对设备读取 Bridge 指定环境（Development 或 Production）的 relay 公钥；环境不匹配时严格拒绝。
+    public func relayCapability(expectedEnvironment: RelayEnvironment) async -> RelayCapabilityOutcome {
+        if let err = validateRelayCredentials() { return .invalidRequest(err) }
+
+        let status: Int, data: Data
+        do {
+            (status, data) = try await messageRequest("GET", RelayCapabilityWire.path, body: nil)
+        } catch BridgeError.badURL {
+            return .invalidRequest(.invalidEndpoint)
+        } catch BridgeError.plaintextRefused {
+            return .invalidRequest(.insecureTransport)
+        } catch BridgeError.decoding {
+            return .invalidResponse
+        } catch is CancellationError {
+            return .failure(.cancelled)
+        } catch let error as URLError {
+            return .failure(RelayCapabilityWire.failure(for: error))
+        } catch {
+            return .failure(.network)
+        }
+
+        switch status {
+        case 200:
+            guard let capability = RelayCapabilityWire.decode(data, expectedEnvironment: expectedEnvironment) else { return .invalidResponse }
+            return .available(capability)
+        case 401: return .unauthorized
+        case 404: return .unsupported
+        default: return .failure(.httpStatus(status))
+        }
+    }
+
+    /// 已配对设备请求 Bridge 对当次本地绑定元组签名，并校验响应公钥与当次已验证公钥一致。
+    public func relayBindingProof(_ request: RelayBindingProofRequest) async -> RelayBindingProofOutcome {
+        if let err = validateRelayCredentials() { return .invalidRequest(err) }
+        guard let body = RelayBindingWire.encodeProofRequest(request) else { return .invalidInput }
+
+        let status: Int, data: Data
+        do {
+            (status, data) = try await messageRequest("POST", RelayBindingWire.proofPath, body: body)
+        } catch BridgeError.badURL {
+            return .invalidRequest(.invalidEndpoint)
+        } catch BridgeError.plaintextRefused {
+            return .invalidRequest(.insecureTransport)
+        } catch BridgeError.decoding {
+            return .invalidResponse
+        } catch is CancellationError {
+            return .failure(.cancelled)
+        } catch let error as URLError {
+            return .failure(RelayCapabilityWire.failure(for: error))
+        } catch {
+            return .failure(.network)
+        }
+
+        switch status {
+        case 200:
+            guard let proof = RelayBindingWire.decodeProofResponse(data) else { return .invalidResponse }
+            guard proof.bridgePublicKey == request.expectedBridgePublicKey else { return .publicKeyMismatch }
+            return .available(proof)
+        case 401: return .unauthorized
+        case 404: return .unsupported
+        case 409:
+            guard RelayBindingWire.decodeErrorCode(data) == "binding_conflict" else {
+                return .failure(.httpStatus(409))
+            }
+            return .bindingConflict
+        default: return .failure(.httpStatus(status))
+        }
+    }
+
     private func liveActivityCall(_ method: String, body: Data?) async throws -> LiveActivityOutcome {
         let path = BridgeAPI.Path.devicesSelf + "/live-activity"
         let status: Int, data: Data
