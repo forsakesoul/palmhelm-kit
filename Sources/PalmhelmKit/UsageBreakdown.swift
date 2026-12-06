@@ -124,6 +124,8 @@ public enum UsageSeriesColor {
         case (.qoderGreen, true): rest = (0x3D8464, 0xD4EBC9, 0xA1A6AD)
         case (.deepSea, false): rest = (0x0B2A36, 0x3E8FA3, 0x68717A)
         case (.deepSea, true): rest = (0x4C8597, 0xD3EEF2, 0x9A9FA6)
+        case (.paper, false): rest = (0x4A3A28, 0x8C7A4F, 0x6E685C)
+        case (.paper, true): rest = (0xC28547, 0xF5E3C0, 0xA39985)
         }
         return Palette(s0: sw.accent, s1: rest.s1, s2: rest.s2, other: rest.other, card: sw.card, card2: sw.card2)
     }
@@ -150,6 +152,8 @@ public enum UsageSeriesColor {
         case (.qoderGreen, true): [0x658859, 0x759D67, 0x83B073, 0x8FC07E]
         case (.deepSea, false): [0x668693, 0x537786, 0x3C6576, 0x1A4A5E]
         case (.deepSea, true): [0x5F919F, 0x6AA1B1, 0x74B2C4, 0x7FC3D6]
+        case (.paper, false): [0xBA765E, 0xA85A43, 0x963E28, 0xA33B1B]
+        case (.paper, true): [0xA8705C, 0xC8826A, 0xE49679, 0xFFA987]
         }
     }
 

@@ -28,10 +28,16 @@ public enum PalmhelmIdentityPalette {
         }
     }
 
+    /// 等你胶囊的深字与底色。底色不跟 `PalmhelmSemanticColor.warn`：warn 作文字已加深（#247），
+    /// 而深字 1A1205 压在它上面会掉到 4.5 以下，所以胶囊底保留加深前的值。
+    static let pillWarnText: UInt32 = 0x1A1205
+    static let pillWarnFillLight: UInt32 = 0xB7791F
+    static let pillWarnFillDark: UInt32 = 0xE3B341
+
     /// 状态胶囊的前景 / 背景（h10a K5）：工作中用注入的 accent（与 ActivityDot 同源），等你用 warn 底 + 深字（白字在 warn 上对比不足）。
     public static func urgency(_ u: Urgency, accent: Color = PalmhelmThemeTokens.tokens(.standard).color(\.accent)) -> (fg: Color, bg: Color) {
         switch urgencyRole(u) {
-        case .warn: (adaptive(light: 0x1A1205, dark: 0x1A1205), PalmhelmSemanticColor.warn.color)
+        case .warn: (adaptive(light: pillWarnText, dark: pillWarnText), adaptive(light: pillWarnFillLight, dark: pillWarnFillDark))
         case .accent: (accent, accent.opacity(0.18))
         case .unread: (adaptive(light: 0x2459B0, dark: 0x9CC2FF), rgbColor(0x2F6FD6).opacity(0.18))
         case .idle: (.secondary, Color.secondary.opacity(0.12))

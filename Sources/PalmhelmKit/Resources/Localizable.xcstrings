@@ -5482,6 +5482,24 @@
       },
       "shouldGenerateSymbols": false
     },
+    "纸感": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paper"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "纸感"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
     "清蓝": {
       "extractionState": "manual",
       "localizations": {
