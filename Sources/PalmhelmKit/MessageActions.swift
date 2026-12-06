@@ -187,7 +187,9 @@ public enum SendTimingCopy {
         if reason == "native_send_now_skipped" { return OutgoingStatus.label(.nativeSendSkipped, locale: locale) }
         if state == CommandState.paused.rawValue {
             // 暂停不是“被拒绝”：有未派发证明才写“未发出”，其余（含缺键）保守为可能已执行。
-            guard stop == .notDispatched else { return OutgoingStatus.label(.stoppedUncertain, locale: locale) }
+            guard stop == .notDispatched else {
+                return OutgoingStatus.label(stop == .deliveredUnconfirmed ? .stoppedDelivered : .stoppedUncertain, locale: locale)
+            }
             return OutgoingStatus.label(lane == "use" && direct ? .nativePaused : .stopped, locale: locale)
         }
         if state == CommandState.queued.rawValue {

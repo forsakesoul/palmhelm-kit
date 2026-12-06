@@ -51,18 +51,25 @@ public struct QueueMeta: Codable, Sendable, Equatable {
     private enum WireKeys: String, CodingKey { case queueReason, queuePosition, observedAt, phase }
 }
 
-/// 暂停分类（Bridge stopDisposition，只读事实）：只回答“能否证明从未派发”，不是停止原因。
+/// 暂停分类（Bridge stopDisposition，只读事实）：三分，不是停止原因。
 /// - notDispatched：没有任何 commands 行引用该输入 → “已停止，未发出”；
-/// - uncertain：存在引用，或 Bridge 给出 null / 未知值（容错解码），或旧 Bridge 缺键后的保守值 → “已停止跟踪，可能已执行”。
+/// - deliveredUnconfirmed：消息已注入终端（有注入后的活跃证据），但未确认完成 → “已送达 · 未确认完成”。
+///   有注入证据时不再写“可能已执行”，那句话只留给真正无法判断的情况；
+/// - uncertain：存在引用但没有注入证据，或 Bridge 给出 null / 未知值（容错解码），或旧 Bridge 缺键后的保守值 → “已停止跟踪，可能已执行”。
 public enum StopDisposition: String, Codable, Sendable, Equatable {
     case notDispatched = "not_dispatched"
+    case deliveredUnconfirmed = "delivered_unconfirmed"
     case uncertain = "execution_uncertain"
 
     /// 键存在才返回值（含显式 null / 未知字符串 / 错误类型 → uncertain）；键缺失返回 nil（缺键 ≠ null）。
     static func decode<K: CodingKey>(_ c: KeyedDecodingContainer<K>, forKey key: K) -> StopDisposition? {
         guard c.contains(key) else { return nil }
         let raw = (try? c.decode(String?.self, forKey: key)) ?? nil
-        return raw == StopDisposition.notDispatched.rawValue ? .notDispatched : .uncertain
+        switch raw {
+        case StopDisposition.notDispatched.rawValue?: return .notDispatched
+        case StopDisposition.deliveredUnconfirmed.rawValue?: return .deliveredUnconfirmed
+        default: return .uncertain
+        }
     }
 }
 
@@ -100,6 +107,7 @@ public enum QueueStatusPresentation {
         case "unknown_occupied": KitL10n.string("上一条送达结果未知，目标被占用")
         case "offline": KitL10n.string("目标不在线")
         case "wait_turn": KitL10n.string("等待目标空闲")
+        case "awaiting_input": KitL10n.string("对方在等你在电脑上处理审批或回答问题，处理完后自动发出")
         case "draft": KitL10n.string("终端输入框有未发送的文字")
         case "screen_unknown": KitL10n.string("无法确认终端输入框是否为空")
         case "unconfirmed": KitL10n.string("原因待确认")

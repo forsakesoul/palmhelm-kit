@@ -446,4 +446,14 @@ import Testing
         let changedStop = try cmd("paused", key: "p", stop: "not_dispatched", seq: 1)
         #expect(w.needsAdmission(changedStop, changed: true) && w.admit(changedStop) && w.contains("p"), "显式 stop 分类改变：按 changed 准入")
     }
+
+    // #254 B：delivered_unconfirmed 精确映射；其余取值（null / 未知 / 错误类型 / 缺键）保持原降级。
+    @Test func deliveredUnconfirmedDecodesExactlyAndOtherValuesStayAsBefore() throws {
+        #expect(try cmd("paused", stop: "delivered_unconfirmed").stopDisposition == .deliveredUnconfirmed)
+        #expect(try cmd("paused", stop: "delivered_unconfirmed_extra").stopDisposition == .uncertain, "只精确匹配，不前缀匹配")
+        #expect(try cmd("paused", stop: "not_dispatched").stopDisposition == .notDispatched)
+        #expect(try cmd("paused", nullStop: true).stopDisposition == .uncertain, "显式 null 仍保守")
+        #expect(try cmd("paused", extra: #","stopDisposition":7"#).stopDisposition == .uncertain, "错误类型仍保守")
+        #expect(try cmd("paused").stopDisposition == nil, "缺键仍为 nil")
+    }
 }
