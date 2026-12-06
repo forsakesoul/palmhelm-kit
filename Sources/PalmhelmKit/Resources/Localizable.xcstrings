@@ -15131,6 +15131,295 @@
         }
       },
       "shouldGenerateSymbols": false
+    },
+    "电脑上的终端还没准备好，请稍后再试。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The terminal on your Mac isn't ready yet. Try again in a moment."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑上的终端还没准备好，请稍后再试。"
+          }
+        }
+      }
+    },
+    "agent 没有在限定时间内启动完成，请稍后再试。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The agent didn't start in time. Try again in a moment."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agent 没有在限定时间内启动完成，请稍后再试。"
+          }
+        }
+      }
+    },
+    "没有找到这个 agent，请确认电脑上已安装。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No such agent was found. Make sure it's installed on your Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有找到这个 agent，请确认电脑上已安装。"
+          }
+        }
+      }
+    },
+    "连不上 Mac 上的 herdr，请确认它在运行后再试。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't reach herdr on your Mac. Make sure it's running, then try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连不上 Mac 上的 herdr，请确认它在运行后再试。"
+          }
+        }
+      }
+    },
+    "启动失败，请稍后重试。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to start. Try again later."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动失败，请稍后重试。"
+          }
+        }
+      }
+    },
+    "这台设备的权限已变化，无法新建会话。请重新检查设备权限。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device's permissions changed, so you can't start a session. Check the device's permissions again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备的权限已变化，无法新建会话。请重新检查设备权限。"
+          }
+        }
+      }
+    },
+    "这台设备已暂停，无法新建会话。请在 Mac 上恢复它。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device is paused, so you can't start a session. Resume it on your Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备已暂停，无法新建会话。请在 Mac 上恢复它。"
+          }
+        }
+      }
+    },
+    "Bridge 正在停止，无法新建会话。请稍后再试。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Bridge is stopping, so you can't start a session. Try again later."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bridge 正在停止，无法新建会话。请稍后再试。"
+          }
+        }
+      }
+    },
+    "启动没有完成，请稍后再试。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The session didn't start. Try again later."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动没有完成，请稍后再试。"
+          }
+        }
+      }
+    },
+    "启动超时，请稍后在会话列表里查看。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startup timed out. Check the session list later."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动超时，请稍后在会话列表里查看。"
+          }
+        }
+      }
+    },
+    "会话已启动，但还没出现在列表里，请稍后刷新。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The session started but hasn't appeared in the list yet. Refresh later."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会话已启动，但还没出现在列表里，请稍后刷新。"
+          }
+        }
+      }
+    },
+    "授权已失效，请重新配对。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authorization has expired. Pair again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "授权已失效，请重新配对。"
+          }
+        }
+      }
+    },
+    "请求内容不完整或选项不被支持，请检查后再试。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The request is incomplete or an option isn't supported. Check it and try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请求内容不完整或选项不被支持，请检查后再试。"
+          }
+        }
+      }
+    },
+    "没能新建会话，请稍后重试。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't start the session. Try again later."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没能新建会话，请稍后重试。"
+          }
+        }
+      }
+    },
+    "这台设备是只读的，不能新建会话。请在 Mac 上把它改为可控制。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device is read-only and can't start sessions. Make it controllable on your Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备是只读的，不能新建会话。请在 Mac 上把它改为可控制。"
+          }
+        }
+      }
+    },
+    "这台 Mac 上的 Bridge 是只读模式，不能新建会话。请以写模式运行 Bridge。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Bridge on this Mac is read-only and can't start sessions. Run the Bridge in write mode."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 Mac 上的 Bridge 是只读模式，不能新建会话。请以写模式运行 Bridge。"
+          }
+        }
+      }
+    },
+    "这台 Mac 的 Bridge 不支持新建会话（版本过旧或为只读模式）。请升级 Bridge，或改用写模式运行。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac's Bridge can't start new sessions (it's outdated or running read-only). Update Bridge or run it in write mode."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 Mac 的 Bridge 不支持新建会话（版本过旧或为只读模式）。请升级 Bridge，或改用写模式运行。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
