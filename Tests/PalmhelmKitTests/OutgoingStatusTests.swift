@@ -87,6 +87,7 @@ import Testing
         #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused", receiptState: "sent", stop: .deliveredUnconfirmed)) == .stoppedDelivered, "回执 sent 与注入证据一致，不冲突")
         #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused", receiptState: "done", stop: .deliveredUnconfirmed)) == .done, "回执 done 是完成的强事实，不与已送达冲突")
         #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused", receiptState: "unknown", stop: .deliveredUnconfirmed)) == .stoppedDelivered, "原生插话回执本就是 unknown，仍是已送达")
+        #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused", receiptState: "done", nativeSteer: true, stop: .deliveredUnconfirmed)) == .stoppedDelivered, "原生插话的 done 回执不足以证明完成")
         #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused", commandReason: "merged", stop: .deliveredUnconfirmed)) == .merged, "强事实优先")
         #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused", commandReason: "native_delivered", stop: .deliveredUnconfirmed)) == .nativeDelivered, "强事实优先")
         #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused", stop: .notDispatched)) == .stopped, "未发出不变")
@@ -112,6 +113,6 @@ import Testing
         #expect(t.advance("k", to: .stoppedDelivered) == .done, "完成之后不回到已送达")
         var n = OutgoingStatusTracker()
         #expect(n.advance("n", to: .stoppedDelivered) == .stoppedDelivered)
-        #expect(n.advance("n", to: .nativePending) == .nativePending, "原生待确认同样可细化")
+        #expect(n.advance("n", to: .nativePending) == .stoppedDelivered, "原生待确认不细化已送达，避免来回切换")
     }
 }

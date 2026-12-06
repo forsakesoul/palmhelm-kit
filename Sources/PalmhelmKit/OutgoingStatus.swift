@@ -121,8 +121,9 @@ public enum OutgoingStatus {
         if f.commandState == "paused", !hasStrongResult(f) {
             if f.stop == .deliveredUnconfirmed {
                 // 已注入但未确认：delivered 与 done 不矛盾（回执 done 即完成的强事实）；原生插话回执本就是 unknown，仍是已送达。
-                // done 落到下面，按非暂停路径显示 .done / .nativePending。
-                if f.receiptState != "done" { return .stoppedDelivered }
+                // 非原生插话的 done 落到下面，显示 .done。
+                // 原生插话的 done 回执不足以证明完成：保持已送达，避免与 .nativePending 来回切换。
+                if f.receiptState != "done" || f.nativeSteer { return .stoppedDelivered }
             } else {
                 let conflict = ["sent", "done", "unknown"].contains(f.receiptState ?? "")
                 if f.stop == .notDispatched, !conflict { return f.nativeSteer ? .nativePaused : .stopped }
@@ -258,7 +259,7 @@ public struct OutgoingStatusTracker: Sendable {
         // 同一消息、同一暂停的受限细化：“未发出”遇到显式不确定 / 冲突必须变保守；无证明可在从未见过送达证据时细化为“未发出”。
         if Self.unsentClaims.contains(prev), next == .stoppedUncertain || next == .stoppedDelivered { seen[key] = next; return next }
         if prev == .stoppedUncertain, Self.unsentClaims.contains(next), !sawDelivery.contains(key) { seen[key] = next; return next }
-        if prev == .stoppedDelivered, next == .done || next == .nativePending { seen[key] = next; return next }
+        if prev == .stoppedDelivered, next == .done { seen[key] = next; return next }
         if prev.isTerminal { return prev }
         if next.rank > prev.rank || ([.unknown, .nativePending].contains(prev) && next.isTerminal) { seen[key] = next }
         return seen[key] ?? prev
