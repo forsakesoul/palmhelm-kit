@@ -63,6 +63,20 @@ public struct PalmhelmThemeSurface: Sendable, Equatable {
     }
 }
 
+/// 纸感组件的度量，取自设计稿 mockup.html：.panel 圆角 7px、.action 5px，按钮落影 0 2px 0。
+public struct PalmhelmComponentMetrics: Sendable, Equatable {
+    public let cardRadius: CGFloat
+    public let controlRadius: CGFloat
+    public let borderWidth: CGFloat
+    /// 对比度设置为“增强”时的描边宽度。
+    public let borderWidthIncreased: CGFloat
+    /// 实色落影的纵向偏移（无模糊）。
+    public let shadowOffset: CGFloat
+
+    public static let standard = PalmhelmComponentMetrics(
+        cardRadius: 7, controlRadius: 5, borderWidth: 1, borderWidthIncreased: 1.5, shadowOffset: 2)
+}
+
 /// 浅 / 深两套主题化系统色；要么整对存在，要么没有（不允许只有一边）。
 public struct PalmhelmThemeSurfacePair: Sendable, Equatable {
     public let light: PalmhelmThemeSurface
@@ -82,6 +96,9 @@ public struct PalmhelmThemeTokens: Sendable, Equatable {
     public init(light: PalmhelmThemeSwatch, dark: PalmhelmThemeSwatch, surface: PalmhelmThemeSurfacePair? = nil) {
         self.light = light; self.dark = dark; self.surface = surface
     }
+
+    /// 组件度量（圆角、描边、落影）。只有带 surface 的家族（纸感）返回值；其余家族为 nil，两端沿用现有样式。
+    public var components: PalmhelmComponentMetrics? { surface == nil ? nil : .standard }
 
     public static func tokens(_ family: PalmhelmThemeFamily) -> PalmhelmThemeTokens {
         switch family {
