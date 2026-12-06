@@ -602,6 +602,30 @@ public actor BridgeClient {
         return try await issueCall("GET", IssueTaskPath.history, query: query)
     }
 
+    // MARK: #135 新建会话：GET 取选项，POST 启动。Kit 不生成 clientRequestId，由调用方生成并在重试与轮询时沿用（同一个 id 再次调用即查询）。
+
+    public func launchOptions() async throws -> LaunchOptions {
+        try await launchCall("GET", SessionLaunchPath.launchOptions)
+    }
+
+    public func launchSession(_ request: SessionLaunchRequest) async throws -> SessionLaunchStatus {
+        try await launchCall("POST", SessionLaunchPath.sessions, body: try JSONEncoder().encode(request))
+    }
+
+    private func launchCall<T: Decodable>(_ method: String, _ path: String, body: Data? = nil) async throws -> T {
+        var request = URLRequest(url: try endpoint.url(path))
+        request.httpMethod = method
+        if body != nil { request.setValue(BridgeAPI.Header.json, forHTTPHeaderField: BridgeAPI.Header.contentType) }
+        request.httpBody = body
+        if let token { request.setValue(BridgeAPI.Header.bearerPrefix + token, forHTTPHeaderField: BridgeAPI.Header.authorization) }
+        let (data, response) = try await dataWithDeadline(request)
+        guard let http = response as? HTTPURLResponse else { throw BridgeError.decoding }
+        guard (200..<300).contains(http.statusCode) else {
+            throw SessionLaunchError.failure(status: http.statusCode, body: data)
+        }
+        do { return try JSONDecoder().decode(T.self, from: data) } catch { throw BridgeError.decoding }
+    }
+
     private func issueCall<T: Decodable>(_ method: String, _ path: String, query: [URLQueryItem] = [], body: Data? = nil, optionsRoute: Bool = false) async throws -> T {
         var request = URLRequest(url: try endpoint.url(path, query: query))
         request.httpMethod = method
