@@ -5482,6 +5482,42 @@
       },
       "shouldGenerateSymbols": false
     },
+    "已送达 · 未确认完成": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delivered · completion not confirmed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已送达 · 未确认完成"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "对方在等你在电脑上处理审批或回答问题，处理完后自动发出": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for you to approve or answer on the computer; it will send automatically afterward"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对方在等你在电脑上处理审批或回答问题，处理完后自动发出"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
     "纸感": {
       "extractionState": "manual",
       "localizations": {

@@ -12,6 +12,8 @@ public enum OutgoingPhase: Sendable, Equatable, CaseIterable {
     case stopped
     /// 暂停但不能证明未发出（存在派发记录、缺键、null 或未知值）：可能已执行，不写“未发出 / 被拒绝”。
     case stoppedUncertain
+    /// 暂停，消息已注入终端但未确认完成（stopDisposition = delivered_unconfirmed）：说明已送达，不承诺完成。
+    case stoppedDelivered
     /// 原生直达插话：已写入工作中终端，但并入未验证（Bridge 的 native_delivered）。
     case nativeDelivered
     /// 已改为原生直达插话、仍在排队：只说明会写入工作中终端，不承诺并入当前回合。
@@ -38,7 +40,7 @@ public enum OutgoingPhase: Sendable, Equatable, CaseIterable {
         case .awaiting: 22
         case .processing: 30
         case .unknown, .nativePending: 35
-        case .done, .merged, .withdrawn, .rejected, .failed, .expired, .queueStopped, .nativeDelivered, .nativeSendRequested, .nativeSendSkipped, .nativePaused, .stopped, .stoppedUncertain: 40
+        case .done, .merged, .withdrawn, .rejected, .failed, .expired, .queueStopped, .nativeDelivered, .nativeSendRequested, .nativeSendSkipped, .nativePaused, .stopped, .stoppedUncertain, .stoppedDelivered: 40
         }
     }
 
@@ -117,9 +119,15 @@ public enum OutgoingStatus {
         // 暂停：普通暂停不是“被拒绝”。只有 Bridge 证明从未派发、且没有送达 / 完成 / 并入等强事实冲突，才写“未发出”；其余保守为可能已执行。
         // 已有 native_* / merged 等准确结果时不在这里改写，交给下面各自的分支。
         if f.commandState == "paused", !hasStrongResult(f) {
-            let conflict = ["sent", "done", "unknown"].contains(f.receiptState ?? "")
-            if f.stop == .notDispatched, !conflict { return f.nativeSteer ? .nativePaused : .stopped }
-            return .stoppedUncertain
+            if f.stop == .deliveredUnconfirmed {
+                // 已注入但未确认：delivered 与 done 不矛盾（回执 done 即完成的强事实）；原生插话回执本就是 unknown，仍是已送达。
+                // done 落到下面，按非暂停路径显示 .done / .nativePending。
+                if f.receiptState != "done" { return .stoppedDelivered }
+            } else {
+                let conflict = ["sent", "done", "unknown"].contains(f.receiptState ?? "")
+                if f.stop == .notDispatched, !conflict { return f.nativeSteer ? .nativePaused : .stopped }
+                return .stoppedUncertain
+            }
         }
         if f.commandReason == "native_delivered" { return .nativeDelivered }
         if f.commandReason == "native_send_now_requested" { return .nativeSendRequested }
@@ -184,6 +192,7 @@ public enum OutgoingStatus {
         case .processing: KitL10n.string("已送达 · 回合进行中")
         case .stopped: KitL10n.string("已停止，未发出")
         case .stoppedUncertain: KitL10n.string("已停止跟踪，可能已执行")
+        case .stoppedDelivered: KitL10n.string("已送达 · 未确认完成")
         case .unknown: KitL10n.string("结果未知")
         case .done: KitL10n.string("已完成")
         case .nativeDelivered: KitL10n.string("已送达工作中终端（并入未验证）")
@@ -211,11 +220,12 @@ public enum OutgoingStatus {
 /// 纯值类型，由持有者（会话状态）保存；键通常是 eventKey 或本机发送 id。
 public struct OutgoingStatusTracker: Sendable {
     private var seen: [String: OutgoingPhase] = [:]
-    /// 见过“可能已送达”的证据（派发 / 已送达 / 处理中 / 结果未知）的消息：之后不得再被细化为“未发出”。
+    /// 见过“可能已送达”的证据（派发 / 已送达 / 处理中 / 结果未知 / 已注入未确认）的消息：之后不得再被细化为“未发出”。
     private var sawDelivery: Set<String> = []
     public init() {}
 
     private static let unsentClaims: Set<OutgoingPhase> = [.stopped, .nativePaused]
+    private static func isDeliveryEvidence(_ p: OutgoingPhase) -> Bool { (15...35).contains(p.rank) || p == .stoppedDelivered }
 
     /// 在事实被采纳的共同入口记录“可能已送达”的证据（Session 的 SSE / HTTP / progress 采纳后调用），不依赖视图读取时机：
     /// 同一事件序列，先读到 started 与直到暂停才首次读取结论一致。只记证据，不改已见阶段。
@@ -230,13 +240,13 @@ public struct OutgoingStatusTracker: Sendable {
     }
 
     private mutating func observe(key: String, facts: OutgoingFacts) {
-        if (15...35).contains(OutgoingStatus.phase(facts).rank) { sawDelivery.insert(key) }
+        if Self.isDeliveryEvidence(OutgoingStatus.phase(facts)) { sawDelivery.insert(key) }
     }
 
     /// 返回这条消息应显示的阶段：新阶段不低于已见阶段才接受；终态不变；unknown / 待确认 只能进入终态。
     /// 唯一的终态细化：done（finished 无 reason）经权威快照的 native_delivered / 立即发送结果变为对应终态；迟到的无 reason 快照不回退。
     public mutating func advance(_ key: String, to raw: OutgoingPhase) -> OutgoingPhase {
-        if (15...35).contains(raw.rank) { sawDelivery.insert(key) }
+        if Self.isDeliveryEvidence(raw) { sawDelivery.insert(key) }
         // 任何入口：见过送达 / unknown 证据的消息，不得再被断言“未发出”（冲突时保守为“可能已执行”）。
         let next = Self.unsentClaims.contains(raw) && sawDelivery.contains(key) ? OutgoingPhase.stoppedUncertain : raw
         guard let prev = seen[key] else {
@@ -246,8 +256,9 @@ public struct OutgoingStatusTracker: Sendable {
         if prev == next { return prev }
         if prev == .done && [.nativeDelivered, .nativeSendRequested, .nativeSendSkipped].contains(next) { seen[key] = next; return next }
         // 同一消息、同一暂停的受限细化：“未发出”遇到显式不确定 / 冲突必须变保守；无证明可在从未见过送达证据时细化为“未发出”。
-        if Self.unsentClaims.contains(prev), next == .stoppedUncertain { seen[key] = next; return next }
+        if Self.unsentClaims.contains(prev), next == .stoppedUncertain || next == .stoppedDelivered { seen[key] = next; return next }
         if prev == .stoppedUncertain, Self.unsentClaims.contains(next), !sawDelivery.contains(key) { seen[key] = next; return next }
+        if prev == .stoppedDelivered, next == .done || next == .nativePending { seen[key] = next; return next }
         if prev.isTerminal { return prev }
         if next.rank > prev.rank || ([.unknown, .nativePending].contains(prev) && next.isTerminal) { seen[key] = next }
         return seen[key] ?? prev

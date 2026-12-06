@@ -426,4 +426,12 @@ import Testing
         #expect(got.first?.reason == "r2")
         #expect(got.last?.reason == "r9")
     }
+
+    // #254 A：对方在等审批或回答问题（herdr blocked）——文案说明要在电脑上处理，且不是不确定。
+    @Test func awaitingInputSaysTheUserMustActOnTheComputerAndIsNotUncertain() throws {
+        let c = try command(#"{"key":"api:d:1","inboxSeq":1,"text":"hi","truncated":false,"origin":"api","state":"queued","lane":"ordinary","queueReason":"awaiting_input","queuePosition":1,"observedAt":null,"phase":null}"#)
+        let card = try #require(QueueStatusPresentation.card(for: c))
+        #expect(card.detail == "对方在等你在电脑上处理审批或回答问题，处理完后自动发出")
+        #expect(card.uncertain == false)
+    }
 }

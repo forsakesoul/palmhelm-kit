@@ -79,4 +79,39 @@ import Testing
         #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused", stop: .notDispatched)) == .stopped)
         #expect(SendTimingCopy.commandStatus(state: "paused", reason: nil, lane: "use", direct: true, stop: .notDispatched) == "未发送 · 已暂停，不会自动重发", "服务端指令行与本机回显同一文案")
     }
+
+    // #254 B：已注入未确认的暂停有自己的阶段与文案；强事实与冲突规则与“未发出”一致。
+    @Test func deliveredUnconfirmedPauseHasItsOwnPhaseAndKeepsStrongFacts() {
+        #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused", stop: .deliveredUnconfirmed)) == .stoppedDelivered)
+        #expect(OutgoingStatus.label(.stoppedDelivered) == "已送达 · 未确认完成")
+        #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused", receiptState: "sent", stop: .deliveredUnconfirmed)) == .stoppedDelivered, "回执 sent 与注入证据一致，不冲突")
+        #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused", receiptState: "done", stop: .deliveredUnconfirmed)) == .done, "回执 done 是完成的强事实，不与已送达冲突")
+        #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused", receiptState: "unknown", stop: .deliveredUnconfirmed)) == .stoppedDelivered, "原生插话回执本就是 unknown，仍是已送达")
+        #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused", commandReason: "merged", stop: .deliveredUnconfirmed)) == .merged, "强事实优先")
+        #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused", commandReason: "native_delivered", stop: .deliveredUnconfirmed)) == .nativeDelivered, "强事实优先")
+        #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused", stop: .notDispatched)) == .stopped, "未发出不变")
+        #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused", stop: .uncertain)) == .stoppedUncertain, "不确定不变")
+        #expect(OutgoingStatus.phase(OutgoingFacts(hasEventKey: true, commandState: "paused")) == .stoppedUncertain, "缺键不变")
+        #expect(SendTimingCopy.commandStatus(state: "paused", reason: nil, lane: nil, stop: .deliveredUnconfirmed) == "已送达 · 未确认完成")
+    }
+
+    @Test func trackerNeverMovesADeliveredPauseBackToNotDispatched() {
+        var t = OutgoingStatusTracker()
+        #expect(t.advance("k", to: .stopped) == .stopped)
+        #expect(t.advance("k", to: .stoppedDelivered) == .stoppedDelivered, "注入证据细化未发出")
+        #expect(t.advance("k", to: .stopped) == .stoppedDelivered, "注入之后不回到未发出")
+        var u = OutgoingStatusTracker()
+        #expect(u.advance("j", to: .stoppedDelivered) == .stoppedDelivered)
+        #expect(u.advance("j", to: .stopped) == .stoppedDelivered)
+    }
+
+    @Test func trackerRefinesDeliveredPauseToDoneOnceButNeverBack() {
+        var t = OutgoingStatusTracker()
+        #expect(t.advance("k", to: .stoppedDelivered) == .stoppedDelivered)
+        #expect(t.advance("k", to: .done) == .done, "后到的完成细化已送达")
+        #expect(t.advance("k", to: .stoppedDelivered) == .done, "完成之后不回到已送达")
+        var n = OutgoingStatusTracker()
+        #expect(n.advance("n", to: .stoppedDelivered) == .stoppedDelivered)
+        #expect(n.advance("n", to: .nativePending) == .nativePending, "原生待确认同样可细化")
+    }
 }
