@@ -16,7 +16,7 @@ import Testing
             func lin(_ c: Double) -> Double { c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
             return 0.2126 * lin(Double((v >> 16) & 0xFF) / 255) + 0.7152 * lin(Double((v >> 8) & 0xFF) / 255) + 0.0722 * lin(Double(v & 0xFF) / 255)
         }
-        let (a, b) = (lum(0x1A1205), lum(PalmhelmSemanticColor.warn.light))
+        let (a, b) = (lum(0x1A1205), lum(PalmhelmIdentityPalette.pillWarnFillLight))
         #expect((max(a, b) + 0.05) / (min(a, b) + 0.05) >= 4.5)
     }
 }
