@@ -18,6 +18,7 @@ import AppKit
         #expect(m.borderWidth == 1)
         #expect(m.borderWidthIncreased == 1.5)
         #expect(m.shadowOffset == 2)
+        #expect(m.badgeRadius == 4)
     }
 
     @Test func componentsExistOnlyForThePaperFamily() {

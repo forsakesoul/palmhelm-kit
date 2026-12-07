@@ -14,9 +14,6 @@ public enum PalmhelmThemeFamily: String, Sendable, CaseIterable, Codable {
 
     public static let standard: PalmhelmThemeFamily = .clearBlue
 
-    /// 设置页可选的家族。纸感需要两端接入页面底、次要字与组件样式后才开放（#250 / #251），届时加入此列表。
-    public static let selectable: [PalmhelmThemeFamily] = [.clearBlue, .warmOrange, .qoderGreen, .deepSea]
-
     public var label: String {
         switch self {
         case .clearBlue: KitL10n.string("清蓝")
@@ -72,9 +69,11 @@ public struct PalmhelmComponentMetrics: Sendable, Equatable {
     public let borderWidthIncreased: CGFloat
     /// 实色落影的纵向偏移（无模糊）。
     public let shadowOffset: CGFloat
+    /// 状态徽章的圆角。
+    public let badgeRadius: CGFloat
 
     public static let standard = PalmhelmComponentMetrics(
-        cardRadius: 7, controlRadius: 5, borderWidth: 1, borderWidthIncreased: 1.5, shadowOffset: 2)
+        cardRadius: 7, controlRadius: 5, borderWidth: 1, borderWidthIncreased: 1.5, shadowOffset: 2, badgeRadius: 4)
 }
 
 /// 浅 / 深两套主题化系统色；要么整对存在，要么没有（不允许只有一边）。

@@ -39,13 +39,6 @@ import Testing
         #expect(PalmhelmThemeFamily.allCases.map(\.label) == ["清蓝", "暖橙", "松绿", "深海", "纸感"])
     }
 
-    // 设置页可选家族不含纸感（纸感待两端接入后再开放）；列表是 allCases 的子集。
-    @Test func selectableExcludesPaperUntilSurfacesAreWired() {
-        #expect(!PalmhelmThemeFamily.selectable.contains(.paper))
-        #expect(Set(PalmhelmThemeFamily.selectable).isSubset(of: Set(PalmhelmThemeFamily.allCases)))
-        #expect(PalmhelmThemeFamily.selectable == [.clearBlue, .warmOrange, .qoderGreen, .deepSea])
-    }
-
     // 语义色不随家族变；错误色深浅分别为 #FF7B72 / #C62828。
     @Test func semanticColorsExact() {
         #expect(PalmhelmSemanticColor.bad.light == 0xC62828 && PalmhelmSemanticColor.bad.dark == 0xFF7B72)

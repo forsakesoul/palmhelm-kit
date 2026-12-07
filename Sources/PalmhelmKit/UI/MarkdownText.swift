@@ -7,6 +7,8 @@ import SwiftUI
 public struct PalmhelmMarkdownText: View {
     let text: String
     let codeBackground: Color
+    /// 代码块描边色（纸感）：nil 时不描边，输出与改动前逐像素一致。
+    let codeBorder: Color?
     let highlight: String?
     /// App 末行叶子给的已准备句柄：直接消费，不再解析（A1-002 §3）。nil = 走下面的 text 入口与内部 memo。
     let snapshot: MarkdownRenderSnapshot?
@@ -17,9 +19,10 @@ public struct PalmhelmMarkdownText: View {
     /// 解析结果的生命周期 memo：body 重复求值时相同 text/highlight 不重做块切分与行内解析。
     @State private var memo = PreparedMarkdownMemo()
 
-    public init(text: String, codeBackground: Color = Color.secondary.opacity(0.12), highlight: String? = nil, copy: MarkdownCopySource? = nil) {
+    public init(text: String, codeBackground: Color = Color.secondary.opacity(0.12), codeBorder: Color? = nil, highlight: String? = nil, copy: MarkdownCopySource? = nil) {
         self.text = text
         self.codeBackground = codeBackground
+        self.codeBorder = codeBorder
         self.highlight = highlight
         self.snapshot = nil
         self.blockReveal = nil
@@ -27,9 +30,10 @@ public struct PalmhelmMarkdownText: View {
     }
 
     /// 已准备句柄入口：每批只准备一次由调用方保证；`blockReveal` 非 nil 时按其排期淡入全新块，其余原样。
-    public init(snapshot: MarkdownRenderSnapshot, codeBackground: Color = Color.secondary.opacity(0.12), blockReveal: MarkdownBlockReveal? = nil, copy: MarkdownCopySource? = nil) {
+    public init(snapshot: MarkdownRenderSnapshot, codeBackground: Color = Color.secondary.opacity(0.12), codeBorder: Color? = nil, blockReveal: MarkdownBlockReveal? = nil, copy: MarkdownCopySource? = nil) {
         self.text = snapshot.text
         self.codeBackground = codeBackground
+        self.codeBorder = codeBorder
         self.highlight = snapshot.highlight
         self.snapshot = snapshot
         self.blockReveal = blockReveal
@@ -39,10 +43,10 @@ public struct PalmhelmMarkdownText: View {
     public var body: some View {
         if let snapshot {
             let schedule = blockReveal.flatMap { MarkdownBlockSchedule(ranges: snapshot.sourceRanges, utf8Count: snapshot.text.utf8.count, reveal: $0) }
-            PreparedBlocksView(blocks: snapshot.prepared.blocks, codeBackground: codeBackground, revealable: true, schedule: schedule, copy: copy, ranges: snapshot.sourceRanges, displayed: text)
+            PreparedBlocksView(blocks: snapshot.prepared.blocks, codeBackground: codeBackground, codeBorder: codeBorder, revealable: true, schedule: schedule, copy: copy, ranges: snapshot.sourceRanges, displayed: text)
         } else {
             let prepared = memo.prepared(text, highlight: highlight)
-            PreparedBlocksView(blocks: prepared.blocks, codeBackground: codeBackground, copy: copy, ranges: prepared.ranges, displayed: text)
+            PreparedBlocksView(blocks: prepared.blocks, codeBackground: codeBackground, codeBorder: codeBorder, copy: copy, ranges: prepared.ranges, displayed: text)
         }
     }
 }
@@ -52,17 +56,19 @@ public struct PalmhelmMarkdownText: View {
 public struct PalmhelmMarkdownPageText: View {
     let blocks: [ReaderBlock]
     let codeBackground: Color
+    let codeBorder: Color?
     let matches: [Range<Int>]
     @State private var memo = PreparedMarkdownMemo()
 
-    public init(blocks: [ReaderBlock], codeBackground: Color = Color.secondary.opacity(0.12), matches: [Range<Int>] = []) {
+    public init(blocks: [ReaderBlock], codeBackground: Color = Color.secondary.opacity(0.12), codeBorder: Color? = nil, matches: [Range<Int>] = []) {
         self.blocks = blocks
         self.codeBackground = codeBackground
+        self.codeBorder = codeBorder
         self.matches = matches
     }
 
     public var body: some View {
-        PreparedBlocksView(blocks: memo.prepared(readerBlocks: blocks, matches: matches).blocks, codeBackground: codeBackground, trimsCodeTail: true)
+        PreparedBlocksView(blocks: memo.prepared(readerBlocks: blocks, matches: matches).blocks, codeBackground: codeBackground, codeBorder: codeBorder, trimsCodeTail: true)
     }
 }
 
@@ -70,6 +76,7 @@ struct PreparedBlocksView: View {
     /// 表格单元格的适读宽度（pt）：超过则换行，整表仍横向滚动；防止连续长 URL 或长说明撑出很宽的一列。
     let blocks: [PreparedMarkdown.Block]
     let codeBackground: Color
+    var codeBorder: Color? = nil
     var trimsCodeTail = false
     /// 块淡入入口（snapshot 重载）为真时每块都带淡入修饰（无排期 = 恒 1），视图身份在生命周期内不变；其余调用点不带它。
     var revealable = false
@@ -134,6 +141,7 @@ struct PreparedBlocksView: View {
             }
             .padding(8).frame(maxWidth: .infinity, alignment: .leading)
             .background(codeBackground, in: RoundedRectangle(cornerRadius: 6))
+            .overlay { if let codeBorder { RoundedRectangle(cornerRadius: 6).strokeBorder(codeBorder, lineWidth: 1) } }
         case .heading(let level, let t):
             Text(t).font(level == 1 ? .title3.weight(.bold) : level == 2 ? .headline : .subheadline.weight(.semibold)).textSelection(.enabled)
         case .bullets(let items):
