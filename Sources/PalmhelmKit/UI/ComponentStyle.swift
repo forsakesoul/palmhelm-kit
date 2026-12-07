@@ -67,6 +67,39 @@ public extension View {
     }
 }
 
+/// 纸感状态徽章：字色与底色取语义色板（tone 为 nil 时是离线或中性）。只给带 components 的家族（纸感）用，与 palmhelmPaperCard 的约定相同。
+public extension View {
+    func palmhelmStatusBadge(_ tone: PalmhelmSemanticColor?, tokens: PalmhelmThemeTokens) -> some View {
+        modifier(StatusBadgeModifier(tone: tone, tokens: tokens))
+    }
+}
+
+private struct StatusBadgeModifier: ViewModifier {
+    let tone: PalmhelmSemanticColor?
+    let tokens: PalmhelmThemeTokens
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    func body(content: Content) -> some View {
+        let m = tokens.components ?? .standard
+        let shape = RoundedRectangle(cornerRadius: m.badgeRadius, style: .continuous)
+        let stroke = contrast == .increased ? m.borderWidthIncreased : m.borderWidth
+        let (text, fill, edge) = Self.colors(tone, tokens)
+        content
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(text)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(shape.fill(fill))
+            .overlay(shape.strokeBorder(edge, lineWidth: stroke))
+    }
+
+    /// 字色、底色、描边：tone 为 nil（离线或中性）时用次要字、card2 底与 frame 描边。
+    private static func colors(_ tone: PalmhelmSemanticColor?, _ tokens: PalmhelmThemeTokens) -> (AnyShapeStyle, Color, Color) {
+        guard let tone else { return (tokens.secondaryText, tokens.color(\.card2), tokens.frame) }
+        return (AnyShapeStyle(tokens.statusText(tone)), tokens.statusBackground(tone), tokens.statusText(tone))
+    }
+}
+
 private struct PaperCardModifier: ViewModifier {
     let tokens: PalmhelmThemeTokens
     @Environment(\.colorSchemeContrast) private var contrast

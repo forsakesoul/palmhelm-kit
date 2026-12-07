@@ -69,7 +69,8 @@ import Testing
 }
 
 /// 准备结果（块切分 + 行内解析 + 高亮）与旧的“视图里逐 Text 解析”逐块一致，并且视图生命周期 memo 只在输入变化时重做。
-@Suite(.serialized) struct PreparedMarkdownTests {
+// 诊断计数是进程级全局；与在主线程渲染 Markdown 的用例（如 MarkdownCodeBorderTests）同处 MainActor，避免渲染中途计入。
+@MainActor @Suite(.serialized) struct PreparedMarkdownTests {
     private func oldInline(_ s: String, _ q: String?) -> AttributedString {
         SearchText.marking((try? AttributedString(markdown: s, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(s), query: q)
     }
