@@ -160,9 +160,15 @@ public struct ApprovalSubmissions: Sendable, Equatable {
         records.values.filter { $0.key.scope == scope && $0.phase == .unconfirmed }.map(\.key).sorted { $0.approvalId < $1.approvalId }
     }
 
+    /// 已转 retryable 的记录：会话层拉到 state 后，挑出“已不在 pending 列表里”的逐条核对，别处已处理或已过期时自动结算，不让“可重试”一直挂着。
+    public func retryable(scope: String) -> [SubmissionKey] {
+        records.values.filter { $0.key.scope == scope && $0.phase == .retryable }.map(\.key).sorted { $0.approvalId < $1.approvalId }
+    }
+
+    /// unconfirmed 或 retryable 进入核对；仍是 pending 时回到 retryable，不重投（重投只由 `retry` 触发）。
     @discardableResult
     public mutating func beginReconcile(_ key: SubmissionKey) -> Bool {
-        guard records[key]?.phase == .unconfirmed else { return false }
+        guard let p = records[key]?.phase, p == .unconfirmed || p == .retryable else { return false }
         records[key]?.phase = .reconciling
         records[key]?.origin = .connectivity
         return true
