@@ -15474,6 +15474,348 @@
           }
         }
       }
+    },
+    "提交中…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submitting…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提交中…"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "提交答案": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submit answers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提交答案"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "打回计划": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send plan back"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打回计划"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "交回终端": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hand back to terminal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "交回终端"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "送达待确认 · 已保留你的选择「%@」，重连后自动核对，不会自动重发": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delivery unconfirmed · Your choice “%@” is kept; it will be checked after reconnecting and will not be resent automatically"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送达待确认 · 已保留你的选择「%@」，重连后自动核对，不会自动重发"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "正在核对结果…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking the result…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在核对结果…"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已允许一次": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allowed once"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已允许一次"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已拒绝（重连后核对确认）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denied (confirmed after reconnecting)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒绝（重连后核对确认）"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "答案已提交（由钩子转达给 agent）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answers submitted (the hook relays them to the agent)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "答案已提交（由钩子转达给 agent）"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已打回": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent back"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已打回"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已打回（重连后核对确认）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent back (confirmed after reconnecting)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已打回（重连后核对确认）"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已交回终端": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handed back to the terminal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已交回终端"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "没有送达 · 你的选择已保留，点「重试」再提交": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not delivered · Your choice is kept; tap Retry to submit again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有送达 · 你的选择已保留，点「重试」再提交"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这台设备已被撤销或需要重新配对，无法确认这次提交": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device was revoked or needs to be paired again, so this submission can't be confirmed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备已被撤销或需要重新配对，无法确认这次提交"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "Bridge 没有接受这次提交，可能是这台设备的权限刚变化；请刷新后再处理": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Bridge did not accept this submission, possibly because this device's permission just changed; refresh and try again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bridge 没有接受这次提交，可能是这台设备的权限刚变化；请刷新后再处理"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这一条已在别处处理": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This one was already handled elsewhere"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一条已在别处处理"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "已过期，没有提交": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expired · not submitted"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已过期，没有提交"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "agent 已撤回这一条": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The agent withdrew this one"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agent 已撤回这一条"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "结果无法核对（记录已清理），请到终端确认": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The result can't be checked (the record was cleaned up); please confirm in the terminal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结果无法核对（记录已清理），请到终端确认"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
     }
   },
   "version": "1.0"
