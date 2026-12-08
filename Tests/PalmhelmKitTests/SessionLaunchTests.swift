@@ -112,6 +112,8 @@ final class LaunchStubProtocol: URLProtocol {
             (409, #"{"error":"read_only"}"#, .readOnlyBridge),
             (409, #"{"error":"device_paused"}"#, .devicePaused),
             (400, #"{"error":"bad_request"}"#, .badRequest),
+            (400, #"{"error":"dir_missing"}"#, .dirMissing),
+            (400, #"{}"#, .badRequest),
             (404, #"{"error":"not_found"}"#, .unsupportedBridge),
             (500, #"{"error":"internal"}"#, .http(status: 500, code: "internal")),
         ]
@@ -155,9 +157,10 @@ final class LaunchStubProtocol: URLProtocol {
     }
 
     @Test func everyErrorHasCopy() {
-        let errors: [SessionLaunchError] = [.unauthorized, .readOnlyDevice, .readOnlyBridge, .devicePaused, .badRequest, .unsupportedBridge, .http(status: 500, code: nil)]
+        let errors: [SessionLaunchError] = [.unauthorized, .readOnlyDevice, .readOnlyBridge, .devicePaused, .badRequest, .dirMissing, .unsupportedBridge, .http(status: 500, code: nil)]
         for e in errors {
             #expect(!SessionLaunchCopy.message(for: e).isEmpty)
         }
+        #expect(SessionLaunchCopy.message(for: .dirMissing) == LaunchDirGrouping.missingText)
     }
 }

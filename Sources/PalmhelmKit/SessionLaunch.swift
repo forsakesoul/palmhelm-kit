@@ -145,6 +145,8 @@ public enum SessionLaunchError: Error, Equatable, Sendable {
     /// 409 device_paused：设备已暂停。
     case devicePaused
     case badRequest
+    /// 400 dir_missing（#261）：常用目录在电脑上已被删除，Bridge 没有新建工作区。
+    case dirMissing
     /// 404：Bridge 不支持（版本过旧，或只读进程的 GET）。iPhone 据此隐藏入口或给出说明。
     case unsupportedBridge
     case http(status: Int, code: String?)
@@ -157,6 +159,7 @@ public enum SessionLaunchError: Error, Equatable, Sendable {
         case (403, "read_only"): return .readOnlyDevice
         case (409, "device_paused"): return .devicePaused
         case (409, "read_only"): return .readOnlyBridge
+        case (400, "dir_missing"): return .dirMissing
         case (400, _): return .badRequest
         case (404, _): return .unsupportedBridge
         default: return .http(status: status, code: code)
@@ -197,6 +200,7 @@ public enum SessionLaunchCopy {
         case .readOnlyDevice: return KitL10n.string("这台设备是只读的，不能新建会话。请在 Mac 上把它改为可控制。")
         case .readOnlyBridge: return KitL10n.string("这台 Mac 上的 Bridge 是只读模式，不能新建会话。请以写模式运行 Bridge。")
         case .devicePaused: return message(for: .paused)
+        case .dirMissing: return LaunchDirGrouping.missingText
         case .badRequest: return KitL10n.string("请求内容不完整或选项不被支持，请检查后再试。")
         case .unsupportedBridge: return KitL10n.string("这台 Mac 的 Bridge 不支持新建会话（版本过旧或为只读模式）。请升级 Bridge，或改用写模式运行。")
         case .http: return KitL10n.string("没能新建会话，请稍后重试。")
