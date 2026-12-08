@@ -60,6 +60,17 @@ public enum ThreadIdentity {
 
     public static func status(_ t: TargetSummary) -> AgentStatus? { t.status.flatMap(AgentStatus.init(rawValue:)) }
 
+    /// 有 shell 后台命令在跑（#225）。字段缺失 = 未知或没有，这里返回 false，但调用方不得据此显示“无后台命令”。
+    public static func backgroundRunning(_ t: TargetSummary) -> Bool { (t.backgroundCommands ?? 0) > 0 }
+
+    /// 空闲（含已完成）且有后台命令时的次级状态文案；其它情况为 nil（不产生任何“无后台命令”说法）。
+    public static func backgroundStatusLabel(_ t: TargetSummary) -> String? {
+        guard idleLike(t), backgroundRunning(t) else { return nil }
+        return KitL10n.string("空闲 · 后台命令运行中")
+    }
+
+    static func idleLike(_ t: TargetSummary) -> Bool { status(t) == .idle || status(t) == .done }
+
     /// 行标题回退：自定义名（用户起的，#134）→ 会话主题 → 标签名（非通用名）→ “工作区 · 项目” → 项目名。
     public static func title(_ t: TargetSummary) -> String {
         if let custom = t.customTitle?.trimmingCharacters(in: .whitespacesAndNewlines), !custom.isEmpty { return custom }

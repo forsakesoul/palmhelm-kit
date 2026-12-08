@@ -16020,6 +16020,78 @@
         }
       },
       "shouldGenerateSymbols": false
+    },
+    "空闲 · 后台命令运行中": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idle · background commands running"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空闲 · 后台命令运行中"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "后台命令还在运行": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background commands still running"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后台命令还在运行"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这个会话空闲，但仍有后台命令在运行。现在发送的消息可能与它们互相影响。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This session is idle but still has background commands running. A message sent now may interfere with them."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个会话空闲，但仍有后台命令在运行。现在发送的消息可能与它们互相影响。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "仍然发送": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send Anyway"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍然发送"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
     }
   },
   "version": "1.0"
