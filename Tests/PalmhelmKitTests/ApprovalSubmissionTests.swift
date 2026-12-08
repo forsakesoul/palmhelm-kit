@@ -339,13 +339,61 @@ import Foundation
         }
     }
 
-    @Test func englishCatalogHasEveryNewString() {
+    @Test func unauthorizedIsNoOpOutsideSubmittingAndReconciling() {
+        var u = unconfirmed(.allowOnce); u.unauthorized(key, now: t0)
+        #expect(phase(u) == .unconfirmed)
+        var r = unconfirmed(.allowOnce); r.beginReconcile(key); r.reconciled(key, view: view("pending"), now: t0)
+        r.unauthorized(key, now: t0)
+        #expect(phase(r) == .retryable)
+    }
+
+    @Test func definitiveAfterResubmitDeletesTheRecord() {
+        var s = unconfirmed(.allowOnce); s.retry(key)
+        #expect(s.reconciled(key, view: view("pending"), now: t0) == .resubmit(.allowOnce))
+        #expect(phase(s) == .submitting)
+        s.definitive(key)
+        #expect(s.record(key) == nil)
+    }
+
+    @Test func retryableCanBeReconciledAndSettlesWhenHandledElsewhere() {
+        var s = unconfirmed(.allowOnce); s.beginReconcile(key); s.reconciled(key, view: view("pending"), now: t0)
+        #expect(s.retryable(scope: "bridge-A") == [key] && s.unconfirmed(scope: "bridge-A").isEmpty)
+        let began = s.beginReconcile(key); #expect(began)
+        #expect(phase(s) == .reconciling)
+        #expect(s.reconciled(key, view: view("denied", by: "dev-other"), now: t0) == .none)
+        #expect(phase(s) == .settled(.elsewhere))
+    }
+
+    @Test func retryableReconcileStillPendingGoesBackWithoutResubmit() {
+        var s = unconfirmed(.allowOnce); s.beginReconcile(key); s.reconciled(key, view: view("pending"), now: t0)
+        s.beginReconcile(key)
+        #expect(s.reconciled(key, view: view("pending"), now: t0) == .none)
+        #expect(phase(s) == .retryable)
+    }
+
+    /// 穷举本文件的全部文案：每个选择经真实事件到达的每个阶段与结果，en 下都不能漏回中文原文（键缺英文时 KitL10n 回退为键本身）。
+    @Test func englishCatalogHasEveryDisplayString() {
+        func hasHan(_ t: String) -> Bool { t.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) } }
+        let steps: [(String, (inout ApprovalSubmissions, SubmissionChoice) -> Void)] = [
+            ("submitting", { _, _ in }),
+            ("unconfirmed", { s, _ in s.transport(key) }),
+            ("reconciling", { s, _ in s.transport(key); s.beginReconcile(key) }),
+            ("retryable", { s, _ in s.transport(key); s.beginReconcile(key); s.reconciled(key, view: view("pending"), now: t0) }),
+            ("mine+response", { s, c in s.ok(key, DecisionResponse(status: c.successStatus.rawValue), now: t0) }),
+            ("mine+confirmed", { s, c in s.transport(key); s.beginReconcile(key); s.reconciled(key, view: view(c.successStatus.rawValue, by: me), now: t0) }),
+            ("elsewhere", { s, _ in s.transport(key); s.beginReconcile(key); s.reconciled(key, view: view("denied", by: "other"), now: t0) }),
+            ("expired", { s, _ in s.transport(key); s.beginReconcile(key); s.reconciled(key, view: view("expired"), now: t0) }),
+            ("withdrawnByAgent", { s, _ in s.transport(key); s.beginReconcile(key); s.reconciled(key, view: view("withdrawn"), now: t0) }),
+            ("unverifiable", { s, _ in s.transport(key); s.beginReconcile(key); s.notFound(key, now: t0) }),
+            ("refused.auth", { s, _ in s.unauthorized(key, now: t0) }),
+            ("refused.conflict", { s, _ in s.conflict(key); s.reconciled(key, view: view("pending"), now: t0) }),
+        ]
         KitL10n.$locale.withValue(Locale(identifier: "en")) {
-            var s = unconfirmed(.revise(reason: nil))
-            #expect(s.record(key)!.display.text.contains("“Send plan back”"))
-            s.beginReconcile(key); s.reconciled(key, view: view("pending"), now: t0)
-            #expect(s.record(key)!.display.text == "Not delivered · Your choice is kept; tap Retry to submit again")
-            #expect(started(.allowOnce).record(key)!.display.text == "Submitting…")
+            for c in choices { for (name, step) in steps {
+                var s = started(c); step(&s, c)
+                let text = s.record(key)!.display.text
+                #expect(!hasHan(text), "\(name) \(c)：\(text)")
+            } }
         }
     }
 }
