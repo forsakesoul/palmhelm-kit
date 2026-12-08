@@ -57,10 +57,12 @@ public enum SubmissionOutcome: Sendable, Equatable {
     case withdrawnByAgent
     case expired
     case unverifiable
+    /// 设备失效或 Bridge 拒收：不给重试，展示期过后由用户在待处理卡上重新决定。
+    case refused(SubmissionRefusal)
 }
 
 public enum SubmissionRefusal: Sendable, Equatable {
-    /// 核对或重投返回 401/403：这台设备的令牌已不被接受，等多久都核对不了。会话层随后交给现有撤销流程，Kit 只给结论。
+    /// POST（首次或重投）401，或 detail 的 401/403，或会话层 authLost：这台设备的令牌已不被接受，等多久都核对不了。会话层随后交给现有撤销流程，Kit 只给结论。
     case auth
     /// 409 之后核对仍是 pending：Bridge 没接受这次提交（设备或 scope 失效），重试只会反复 409，所以不给重试。
     case conflict
@@ -74,7 +76,6 @@ public enum SubmissionPhase: Sendable, Equatable {
     case settled(SubmissionOutcome)
     /// 核对确认目标端没收到：由用户点击重试。
     case retryable
-    case refused(SubmissionRefusal)
 }
 
 public struct SubmissionRecord: Sendable, Equatable {
@@ -112,7 +113,7 @@ public struct ApprovalSubmissions: Sendable, Equatable {
 
     public func record(_ key: SubmissionKey) -> SubmissionRecord? { records[key] }
 
-    /// 单飞：同一键已有未结记录（含 retryable / refused，它们要用户处理或刷新）时返回 busy，会话层不发请求。
+    /// 单飞：同一键已有未结记录（含 retryable，它要用户点击处理）时返回 busy，会话层不发请求。
     /// 已 settled 的记录允许同一 id 再次提交（不会发生在同一 Bridge 的同一 id 上，但不该被陈旧记录挡住）。
     public mutating func submit(_ key: SubmissionKey, choice: SubmissionChoice, view: ApprovalView) -> SubmitResult {
         if let r = records[key], !r.isSettled { return .busy }
@@ -128,7 +129,7 @@ public struct ApprovalSubmissions: Sendable, Equatable {
         settle(key, .mine(status: ApprovalStatus(rawValue: response.status) ?? r.choice.successStatus, response: response), now)
     }
 
-    /// 400 / 403 / 404 / 本地拦截：确定性失败，Bridge 零写入，删除记录，回到现有失败文案与草稿保留逻辑。
+    /// 400 / 404 / 本地拦截，以及 POST 的 403（read_only）：确定性失败，Bridge 零写入，删除记录，回到现有失败文案与草稿保留逻辑。
     public mutating func definitive(_ key: SubmissionKey) {
         guard records[key]?.phase == .submitting else { return }
         records[key] = nil
@@ -184,7 +185,7 @@ public struct ApprovalSubmissions: Sendable, Equatable {
         let expired = status == .expired || (status == .pending && now.timeIntervalSince1970 * 1000 >= Double(view.expiresT))
         if status == .pending && !expired {
             switch r.origin {
-            case .conflict: records[key]?.phase = .refused(.conflict) // 设备或 scope 失效，重试只会反复 409
+            case .conflict: settle(key, .refused(.conflict), now) // 设备或 scope 失效，重试只会反复 409
             case .connectivity: records[key]?.phase = .retryable // 目标端没收到
             case .retry: records[key]?.phase = .submitting; return .resubmit(r.choice)
             }
@@ -210,10 +211,15 @@ public struct ApprovalSubmissions: Sendable, Equatable {
         settle(key, .unverifiable, now)
     }
 
-    /// detail 或重投返回 401 / 403。
-    public mutating func unauthorized(_ key: SubmissionKey) {
+    /// POST（首次或重投）401，或 detail 的 401/403。
+    public mutating func unauthorized(_ key: SubmissionKey, now: Date = Date()) {
         guard let p = records[key]?.phase, p == .reconciling || p == .submitting else { return }
-        records[key]?.phase = .refused(.auth)
+        settle(key, .refused(.auth), now)
+    }
+
+    /// 设备失效：scope 下所有未结记录一律拒收；已 settled 的和其他 scope 不动，之后迟到的事件被阶段守卫挡掉。
+    public mutating func authLost(scope: String, now: Date = Date()) {
+        for (k, r) in records where k.scope == scope && !r.isSettled { settle(k, .refused(.auth), now) }
     }
 
     // MARK: 投影
@@ -284,10 +290,6 @@ public extension SubmissionRecord {
             return SubmissionDisplay(text: KitL10n.string("正在核对结果…"), tone: .secondary, buttonsDisabled: true, canRetry: false)
         case .retryable:
             return SubmissionDisplay(text: KitL10n.string("没有送达 · 你的选择已保留，点「重试」再提交"), tone: .bad, buttonsDisabled: true, canRetry: true)
-        case .refused(.auth):
-            return SubmissionDisplay(text: KitL10n.string("这台设备已被撤销或需要重新配对，无法确认这次提交"), tone: .bad, buttonsDisabled: true, canRetry: false)
-        case .refused(.conflict):
-            return SubmissionDisplay(text: KitL10n.string("Bridge 没有接受这次提交，可能是这台设备的权限刚变化；请刷新后再处理"), tone: .bad, buttonsDisabled: true, canRetry: false)
         case .settled(let outcome):
             let (text, tone) = Self.settledText(outcome, choice)
             return SubmissionDisplay(text: text, tone: tone, buttonsDisabled: true, canRetry: false)
@@ -296,6 +298,8 @@ public extension SubmissionRecord {
 
     private static func settledText(_ outcome: SubmissionOutcome, _ choice: SubmissionChoice) -> (String, SubmissionTone) {
         switch outcome {
+        case .refused(.auth): return (KitL10n.string("这台设备已被撤销或需要重新配对，无法确认这次提交"), .bad)
+        case .refused(.conflict): return (KitL10n.string("Bridge 没有接受这次提交，可能是这台设备的权限刚变化；请刷新后再处理"), .bad)
         case .mine(_, let response):
             // 核对路径拿不到原因投影（detail 不返回原因正文），所以不说“原文已提交”，只说“核对确认”。
             let confirmed = response == nil

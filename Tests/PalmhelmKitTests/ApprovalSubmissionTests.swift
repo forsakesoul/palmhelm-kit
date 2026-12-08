@@ -57,13 +57,11 @@ import Foundation
 
     @Test func secondSubmitIsBusyInEveryOpenPhaseAndNeverSendsAgain() {
         var retryable = unconfirmed(.allowOnce); retryable.beginReconcile(key); retryable.reconciled(key, view: view("pending"), now: t0)
-        var refused = reconciling(.allowOnce) { $0.conflict(key) }; refused.reconciled(key, view: view("pending"), now: t0)
         var open: [(String, ApprovalSubmissions)] = [
             ("submitting", started(.allowOnce)),
             ("unconfirmed", unconfirmed(.allowOnce)),
             ("reconciling", reconciling(.allowOnce) { $0.conflict(key) }),
             ("retryable", retryable),
-            ("refused", refused),
         ]
         for i in open.indices {
             let before = open[i].1.record(key)
@@ -157,7 +155,7 @@ import Foundation
         var sub = started(.allowOnce); let r1 = sub.retry(key); #expect(!r1)
         var rec = reconciling(.allowOnce) { $0.conflict(key) }; let r2 = rec.retry(key); #expect(!r2)
         rec.reconciled(key, view: view("pending"), now: t0)
-        #expect(phase(rec) == .refused(.conflict)); let r3 = rec.retry(key); #expect(!r3)
+        #expect(phase(rec) == .settled(.refused(.conflict))); let r3 = rec.retry(key); #expect(!r3)
         var done = started(.allowOnce); done.ok(key, DecisionResponse(status: "allowed"), now: t0); let r4 = done.retry(key); #expect(!r4)
     }
 
@@ -166,7 +164,44 @@ import Foundation
     @Test func conflictThenPendingIsRefusedNotRetryable() {
         var s = reconciling(.allowOnce) { $0.conflict(key) }
         s.reconciled(key, view: view("pending"), now: t0)
-        #expect(phase(s) == .refused(.conflict))
+        #expect(phase(s) == .settled(.refused(.conflict)))
+    }
+
+    @Test func conflictRefusalIsHeldTenSecondsThenPrunedAndNotOpen() {
+        var s = reconciling(.allowOnce) { $0.conflict(key) }
+        s.reconciled(key, view: view("pending"), now: t0)
+        #expect(!s.hasOpenRecord(scope: "bridge-A", approvalId: "ap1"))
+        #expect(s.held(scope: "bridge-A", now: t0.addingTimeInterval(9)).count == 1)
+        s.prune(now: t0.addingTimeInterval(11))
+        #expect(s.held(scope: "bridge-A", now: t0.addingTimeInterval(11)).isEmpty && s.record(key) == nil)
+        let again = s.submit(key, choice: .allowOnce, view: view("pending")); #expect(again == .started)
+    }
+
+    @Test func postUnauthorizedWhileSubmittingIsRefusedAuth() {
+        var s = started(.allowOnce); s.unauthorized(key, now: t0)
+        #expect(phase(s) == .settled(.refused(.auth)))
+    }
+
+    @Test func authLostRefusesEveryOpenPhaseOfTheScopeOnly() {
+        let k2 = SubmissionKey(scope: "bridge-A", deviceId: me, approvalId: "ap2")
+        let k3 = SubmissionKey(scope: "bridge-A", deviceId: me, approvalId: "ap3")
+        let k4 = SubmissionKey(scope: "bridge-A", deviceId: me, approvalId: "ap4")
+        let k5 = SubmissionKey(scope: "bridge-A", deviceId: me, approvalId: "ap5")
+        let other = SubmissionKey(scope: "bridge-B", deviceId: me, approvalId: "ap1")
+        var s = ApprovalSubmissions()
+        for k in [key, k2, k3, k4, k5, other] { _ = s.submit(k, choice: .allowOnce, view: view("pending")) }
+        s.transport(k2)
+        s.transport(k3); s.beginReconcile(k3)
+        s.transport(k4); s.beginReconcile(k4); s.reconciled(k4, view: view("pending"), now: t0) // retryable
+        s.ok(k5, DecisionResponse(status: "allowed"), now: t0)
+        s.authLost(scope: "bridge-A", now: t0)
+        for k in [key, k2, k3, k4] { #expect(s.record(k)?.phase == .settled(.refused(.auth))) }
+        #expect(s.record(k5)?.phase == .settled(.mine(status: .allowed, response: DecisionResponse(status: "allowed"))), "已 settled 不动")
+        #expect(s.record(other)?.phase == .submitting, "其他 scope 不动")
+        // 迟到事件是空操作
+        s.ok(key, DecisionResponse(status: "allowed"), now: t0); s.transport(key); s.definitive(key); s.conflict(key)
+        s.reconciled(k3, view: view("allowed", by: me), now: t0); s.notFound(k3, now: t0)
+        #expect(s.record(key)?.phase == .settled(.refused(.auth)) && s.record(k3)?.phase == .settled(.refused(.auth)))
     }
 
     @Test func conflictThenDecidedElsewhereOrMineOrExpired() {
@@ -188,12 +223,12 @@ import Foundation
 
     @Test func unauthorizedIsRefusedAuthFromReconcileOrResubmit() {
         var a = unconfirmed(.allowOnce); a.beginReconcile(key); a.unauthorized(key)
-        #expect(phase(a) == .refused(.auth))
+        #expect(phase(a) == .settled(.refused(.auth)))
         var b = unconfirmed(.allowOnce); b.retry(key)
         let action = b.reconciled(key, view: view("pending"), now: t0)
         #expect(action == .resubmit(.allowOnce))
         b.unauthorized(key)  // 重投返回 401/403
-        #expect(phase(b) == .refused(.auth))
+        #expect(phase(b) == .settled(.refused(.auth)))
         let again = b.retry(key)
         #expect(!again)
     }
