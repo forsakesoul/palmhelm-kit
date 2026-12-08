@@ -16092,6 +16092,96 @@
         }
       },
       "shouldGenerateSymbols": false
+    },
+    "正在使用": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In use"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在使用"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "常用目录": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorite folders"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常用目录"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "未打开 · 将新建工作区": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not open · will create a workspace"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未打开 · 将新建工作区"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这个目录在电脑上已不存在": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This folder no longer exists on the computer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个目录在电脑上已不存在"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "电脑上没有正在使用的目录，也没有配置常用目录。在 Mac 的 设置 → 常用目录 里添加。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No folders are in use on the computer and no favorite folders are set. Add some in Settings → Favorite folders on the Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑上没有正在使用的目录，也没有配置常用目录。在 Mac 的 设置 → 常用目录 里添加。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
     }
   },
   "version": "1.0"
