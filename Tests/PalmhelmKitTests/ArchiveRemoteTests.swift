@@ -368,3 +368,34 @@ final class ArchiveStubProtocol: URLProtocol {
         #expect(ArchiveStubProtocol.seen.count == calls + 1, "第一批失败就停")
     }
 }
+
+// MARK: - archiveRev 能力位与 archive_changed 帧
+
+@Suite struct ArchiveSignalTests {
+    private func state(_ extra: String) throws -> BridgeState {
+        try JSONDecoder().decode(BridgeState.self, from: Data(#"{"occupancy":"free","targets":[],"history":{"highWater":0,"items":[]}\#(extra)}"#.utf8))
+    }
+
+    @Test func stateDecodesWithAndWithoutArchiveRev() throws {
+        #expect(try state("").archiveRev == nil, "旧 Bridge：本机模式")
+        #expect(try state(#","archiveRev":0"#).archiveRev == 0, "新 Bridge 尚无任何写入：0 也是远程模式")
+        #expect(try state(#","archiveRev":12"#).archiveRev == 12)
+    }
+
+    @Test func archiveChangedFrameDecodesAndDrivesRefresh() {
+        let ev = BridgeEventDecoder.decode(SSEFrame(id: nil, event: "archive_changed", data: #"{"rev":7}"#))
+        #expect(ev == .archiveChanged(rev: 7))
+        guard case .archiveChanged(let rev) = ev else { return }
+        var s = ArchiveRemoteState()
+        #expect(s.needsRefresh(eventRev: rev))
+        s.accept(ArchiveSnapshot(rev: 7, records: []))
+        #expect(!s.needsRefresh(eventRev: rev), "同一版本不重复拉")
+        #expect(s.needsRefresh(eventRev: 8))
+    }
+
+    @Test func malformedArchiveChangedFallsBackToUnknown() {
+        for data in ["{}", "not json", #"{"rev":"x"}"#] {
+            #expect(BridgeEventDecoder.decode(SSEFrame(id: nil, event: "archive_changed", data: data)) == .unknown(name: "archive_changed"), Comment(rawValue: data))
+        }
+    }
+}
