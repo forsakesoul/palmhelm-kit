@@ -15816,6 +15816,210 @@
         }
       },
       "shouldGenerateSymbols": false
+    },
+    "离线 · 有 %lld 条待答审批": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offline · %lld pending approval"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offline · %lld pending approvals"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离线 · 有 %lld 条待答审批"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "离线 · 有未确认的发送": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline · has an unconfirmed send"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离线 · 有未确认的发送"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "离线 · 有草稿": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline · has a draft"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离线 · 有草稿"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "离线 · 有未完成的指令": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline · has unfinished commands"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离线 · 有未完成的指令"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "%@ · %lld 个窗格": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ · %lld pane"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ · %lld panes"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld 个窗格"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "最近关闭（%lld）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recently closed (%lld)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近关闭（%lld）"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "另一台设备刚改过这个会话的整理状态": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another device just changed this conversation's organizing state"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一台设备刚改过这个会话的整理状态"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "暂时无法确认已离线": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't confirm it's offline yet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂时无法确认已离线"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "找不到这个会话": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation not found"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到这个会话"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "这台设备只能查看，不能整理会话": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device is view-only and can't organize conversations"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备只能查看，不能整理会话"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
     }
   },
   "version": "1.0"

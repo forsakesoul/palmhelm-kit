@@ -517,6 +517,65 @@ public actor BridgeClient {
         return .failed(status: http.statusCode, code: code)
     }
 
+    // MARK: 会话整理（#150）
+
+    /// `GET /v1/archive`：全量记录，带 ETag；`ifNoneMatch` 相同回 304。只读设备也可读。
+    public func archive(ifNoneMatch: String? = nil) async throws -> ArchiveFetch {
+        var request = URLRequest(url: try endpoint.url("/v1/archive"))
+        if let token { request.setValue(BridgeAPI.Header.bearerPrefix + token, forHTTPHeaderField: BridgeAPI.Header.authorization) }
+        if let ifNoneMatch { request.setValue(ifNoneMatch, forHTTPHeaderField: "If-None-Match") }
+        let (data, response) = try await dataWithDeadline(request)
+        guard let http = response as? HTTPURLResponse else { throw BridgeError.decoding }
+        if http.statusCode == 304 { return .notModified }
+        guard http.statusCode == 200 else { throw BridgeError.http(status: http.statusCode) }
+        guard let snapshot = try? JSONDecoder().decode(ArchiveSnapshot.self, from: data) else { throw BridgeError.decoding }
+        return .snapshot(snapshot, etag: http.value(forHTTPHeaderField: "ETag"))
+    }
+
+    /// `POST /v1/archive/{id}`：归档 / 恢复 / 删除。`baseRev` 是这条记录自己的版本（缺记录为 0）。
+    /// 200、409（conflict / not_offline）、404、403 都有确定含义；401、400、413、5xx 与传输失败按 `BridgeError` / URLError 抛出（结果未知，不能当作失败后改去别处重做）。
+    public func archiveAct(targetId: String, action: ArchiveAction, baseRev: Int) async throws -> ArchiveActionOutcome {
+        var segment = CharacterSet.urlPathAllowed; segment.remove(charactersIn: "/")
+        guard let id = targetId.addingPercentEncoding(withAllowedCharacters: segment) else { throw BridgeError.badURL }
+        var request = URLRequest(url: try endpoint.url("/v1/archive/" + id, percentEncoded: true))
+        request.httpMethod = "POST"
+        request.setValue(BridgeAPI.Header.json, forHTTPHeaderField: BridgeAPI.Header.contentType)
+        if let token { request.setValue(BridgeAPI.Header.bearerPrefix + token, forHTTPHeaderField: BridgeAPI.Header.authorization) }
+        let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
+        struct Body: Encodable { var action: String; var baseRev: Int }
+        request.httpBody = try encoder.encode(Body(action: action.rawValue, baseRev: baseRev))
+        let (data, response) = try await dataWithDeadline(request)
+        guard let http = response as? HTTPURLResponse else { throw BridgeError.decoding }
+        struct Ok: Decodable { var rev: Int; var record: ArchiveRemoteRecord }
+        struct Failure: Decodable { var error: String?; var record: ArchiveRemoteRecord? }
+        switch http.statusCode {
+        case 200:
+            guard let ok = try? JSONDecoder().decode(Ok.self, from: data) else { throw BridgeError.decoding }
+            return .ok(rev: ok.rev, record: ok.record)
+        case 409:
+            let f = try? JSONDecoder().decode(Failure.self, from: data)
+            switch f?.error {
+            case "archive_conflict": return .conflict(current: f?.record)
+            case "archive_not_offline": return .notOffline(current: f?.record)
+            default: throw BridgeError.http(status: 409)
+            }
+        case 404: return .notFound
+        case 403: return .readOnly
+        default: throw BridgeError.http(status: http.statusCode)
+        }
+    }
+
+    /// `POST /v1/archive/import`：把旧的本机记录一次性并入（只填空白，不覆盖设备动作）。每批最多 500 条（接口上限 2000 条 / 1 MiB），逐批累加；任一批失败即抛出，调用方不记「已导入」，下次连接重试（合并幂等）。
+    public func archiveImport(_ records: [ArchiveImportRecord]) async throws -> ArchiveImportResult {
+        var total = ArchiveImportResult(merged: 0, skipped: 0)
+        struct Body: Encodable { var records: [ArchiveImportRecord] }
+        for start in stride(from: 0, to: records.count, by: 500) {
+            let batch: ArchiveImportResult = try await request("POST", "/v1/archive/import", body: Body(records: Array(records[start..<min(start + 500, records.count)])), authorized: true)
+            total.merged += batch.merged; total.skipped += batch.skipped
+        }
+        return total
+    }
+
     private struct ErrorBody: Decodable { var error: String? }
 
     // MARK: #21 Issue 任务（S2）：读取走 GET，写入走 POST；失败保留 Bridge 的固定错误码（IssueTaskError）。

@@ -107,7 +107,8 @@ public enum SpaceOrderSession {
     }
 
     /// 列表段（纯投影）：置顶区在前，其余按偏好顺序；偏好里没有的新组按自动顺序补在末尾。
-    public static func sections(bridgeId: String, items: [LensInput], spaces: [SpaceInfo]?, document: SpaceOrderDocument) -> [LensSection] {
+    /// `closed`：「最近关闭」的会话，不参与分组与排序，只在末尾追加同一个折叠段。
+    public static func sections(bridgeId: String, items: [LensInput], spaces: [SpaceInfo]?, document: SpaceOrderDocument, closed: [LensInput] = []) -> [LensSection] {
         let groups = resolved(bridgeId: bridgeId, items: items, document: document)
         let byId = Dictionary(uniqueKeysWithValues: groups.map { ($0.id, $0) })
         let visible = Set(groups.map(\.id))
@@ -115,12 +116,13 @@ public enum SpaceOrderSession {
         var ordered = projected.pinned + projected.rest
         let known = Set(ordered)
         ordered += SpaceOrderReducer.autoOrder(observations(groups)).filter { !known.contains($0) }
-        return ordered.compactMap { id -> LensSection? in
+        let spaceSections = ordered.compactMap { id -> LensSection? in
             guard let g = byId[id] else { return nil }
             let urgency = g.members.map(\.urgency).max() ?? .idle
             let footer = g.isOther ? nil : LensGrouping.agentlessFooter(spaceInfo(for: g, in: spaces))
             return LensSection(id: "space:\(g.id)", title: g.label, urgency: urgency, keys: g.members.map(\.key), footer: footer, collapsedByDefault: false)
         }
+        return spaceSections + (LensGrouping.recentlyClosed(closed).map { [$0] } ?? [])
     }
 
     /// 页脚对应的空间：新协议按工作区 ID；只有旧 Bridge（没有 ID）才按标签。
