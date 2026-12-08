@@ -30,9 +30,35 @@ public struct LaunchModel: Decodable, Equatable, Sendable {
     public let efforts: [String]
 }
 
+/// 目录的来源（#261）：`active` 是实时 Herdr 快照里有 agent 的工作区目录，`favorite` 是 Mac 上配置的常用目录。
+public enum LaunchDirSource: String, Equatable, Sendable {
+    case active, favorite
+}
+
 public struct LaunchDir: Decodable, Equatable, Sendable {
     public let path: String
     public let workspace: String
+    /// 三个可选字段来自 #261 之后的 Bridge；缺失（旧 Bridge）或未知的 source 都按「正在使用」的平铺列表处理。
+    public let source: LaunchDirSource?
+    /// 这个目录已经有工作区。常用目录没有工作区时为 false，启动会新建一个。
+    public let open: Bool?
+    /// 磁盘上已不是目录（只会出现在常用目录）：启动会得到 400 dir_missing。
+    public let missing: Bool?
+
+    public init(path: String, workspace: String, source: LaunchDirSource? = nil, open: Bool? = nil, missing: Bool? = nil) {
+        self.path = path; self.workspace = workspace; self.source = source; self.open = open; self.missing = missing
+    }
+
+    enum CodingKeys: String, CodingKey { case path, workspace, source, open, missing }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        path = try c.decode(String.self, forKey: .path)
+        workspace = try c.decode(String.self, forKey: .workspace)
+        source = try c.decodeIfPresent(String.self, forKey: .source).flatMap(LaunchDirSource.init(rawValue:))
+        open = try c.decodeIfPresent(Bool.self, forKey: .open)
+        missing = try c.decodeIfPresent(Bool.self, forKey: .missing)
+    }
 }
 
 /// `POST /v1/sessions` 的请求。clientRequestId 由调用方生成，并在重试与轮询时沿用；同一个 id 再次提交即为查询。
@@ -174,6 +200,67 @@ public enum SessionLaunchCopy {
         case .badRequest: return KitL10n.string("请求内容不完整或选项不被支持，请检查后再试。")
         case .unsupportedBridge: return KitL10n.string("这台 Mac 的 Bridge 不支持新建会话（版本过旧或为只读模式）。请升级 Bridge，或改用写模式运行。")
         case .http: return KitL10n.string("没能新建会话，请稍后重试。")
+        }
+    }
+}
+
+/// 新建会话选目录时的分组（#261）：「正在使用」与「常用目录」。两端共用这一份规则，界面只负责展示。
+public enum LaunchDirGrouping {
+    public enum Kind: String, Equatable, Sendable { case active, favorite }
+
+    /// 目录行上的标记。`missing` 的目录不可选。
+    public enum Badge: Equatable, Sendable {
+        case notOpen
+        case missing
+
+        public var text: String {
+            switch self {
+            case .notOpen: KitL10n.string("未打开 · 将新建工作区")
+            case .missing: LaunchDirGrouping.missingText
+            }
+        }
+    }
+
+    public struct Item: Equatable, Sendable, Identifiable {
+        public let dir: LaunchDir
+        public let badge: Badge?
+        public var id: String { dir.path }
+        public var selectable: Bool { badge != .missing }
+    }
+
+    public struct Section: Equatable, Sendable, Identifiable {
+        public let kind: Kind
+        public let items: [Item]
+        public var id: Kind { kind }
+        public var title: String {
+            switch kind {
+            case .active: KitL10n.string("正在使用")
+            case .favorite: KitL10n.string("常用目录")
+            }
+        }
+    }
+
+    public static var missingText: String { KitL10n.string("这个目录在电脑上已不存在") }
+    public static var emptyText: String { KitL10n.string("电脑上没有正在使用的目录，也没有配置常用目录。在 Mac 的 设置 → 常用目录 里添加。") }
+
+    /// 分两组，空组省略。`source` 为 favorite 的进「常用目录」，其余（含旧 Bridge 没有该字段）进「正在使用」。
+    /// 上次用过的目录排在它所在组的最前，其余保持 Bridge 给的顺序。
+    public static func sections(_ dirs: [LaunchDir], lastUsed: String?) -> [Section] {
+        func ordered(_ list: [LaunchDir]) -> [LaunchDir] {
+            guard let last = lastUsed, let i = list.firstIndex(where: { $0.path == last }) else { return list }
+            var out = list
+            out.insert(out.remove(at: i), at: 0)
+            return out
+        }
+        func badge(_ d: LaunchDir) -> Badge? {
+            guard d.source == .favorite else { return nil }
+            if d.missing == true { return .missing }
+            return d.open == false ? .notOpen : nil
+        }
+        let favorite = dirs.filter { $0.source == .favorite }
+        let active = dirs.filter { $0.source != .favorite }
+        return [(Kind.active, active), (.favorite, favorite)].compactMap { kind, list in
+            list.isEmpty ? nil : Section(kind: kind, items: ordered(list).map { Item(dir: $0, badge: badge($0)) })
         }
     }
 }
