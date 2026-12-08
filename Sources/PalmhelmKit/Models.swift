@@ -552,6 +552,8 @@ public struct BridgeState: Codable, Sendable, Equatable {
     public var commandsTruncated: Bool?
     public var pendingApprovals: Int?
     public var approvals: [ApprovalView]?
+    /// 会话整理的全局版本（#150）：存在 = 新 Bridge，进入远程模式；缺失 = 旧 Bridge，保持本机模式（不能当成 0）。
+    public var archiveRev: Int?
 }
 
 public struct PairResponse: Codable, Sendable, Equatable {
@@ -592,6 +594,8 @@ public enum BridgeEvent: Sendable, Equatable {
     case resetRequired(highWater: Int)
     /// 某目标的会话记录有变化（只含版本，不含正文）；客户端只对当前打开的线程补拉最新页。
     case transcriptChanged(TranscriptChange)
+    /// 会话整理的全局版本变大（只含版本）；客户端比较 `ArchiveRemoteState.needsRefresh(eventRev:)` 后再拉 `GET /v1/archive`。
+    case archiveChanged(rev: Int)
     case ping
     case unknown(name: String)
 }

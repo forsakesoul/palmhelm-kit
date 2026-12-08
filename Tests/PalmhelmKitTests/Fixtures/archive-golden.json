@@ -1,0 +1,547 @@
+{
+  "version": 1,
+  "note": "每条用例：输入记录 + 观察 + 证据 → 期望记录。规则两份实现（Bridge Go、Kit Swift），两边各跑一遍；这份文件的 sha256 必须一致。本机保护（protected）只属于客户端，不在用例里。",
+  "sevenDaysMs": 604800000,
+  "staleToleranceMs": 86400000,
+  "cases": [
+    {
+      "name": "online_clears_candidate",
+      "why": "在线是正证据：清掉缺席候选，lastObserved 不动",
+      "record": {
+        "absentSince": 1000,
+        "lastObserved": 1000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": {
+        "t": 2000,
+        "complete": true,
+        "fresh": true
+      },
+      "evidence": {
+        "online": true,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": null,
+        "lastObserved": 1000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "online_clears_archive_and_tombstone",
+      "why": "在线清掉归档与墓碑，标题与最近活动保留，不需要观察",
+      "record": {
+        "absentSince": 1000,
+        "lastObserved": 1000,
+        "archived": "auto",
+        "deleted": true,
+        "title": "t",
+        "lastActivity": 5
+      },
+      "observation": null,
+      "evidence": {
+        "online": true,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": null,
+        "lastObserved": 1000,
+        "archived": null,
+        "deleted": false,
+        "title": "t",
+        "lastActivity": 5
+      }
+    },
+    {
+      "name": "online_clean_record_unchanged",
+      "why": "没有可清的状态时原样返回",
+      "record": {
+        "absentSince": null,
+        "lastObserved": 100,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": {
+        "t": 200,
+        "complete": true,
+        "fresh": true
+      },
+      "evidence": {
+        "online": true,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": null,
+        "lastObserved": 100,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "pending_work_clears_even_if_offline",
+      "why": "待处理工作与在线同级：离线也立即复原",
+      "record": {
+        "absentSince": 1000,
+        "lastObserved": 1000,
+        "archived": "manual",
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": {
+        "t": 2000,
+        "complete": true,
+        "fresh": true
+      },
+      "evidence": {
+        "online": false,
+        "pendingWork": true
+      },
+      "expect": {
+        "absentSince": null,
+        "lastObserved": 1000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "pending_work_clears_when_unknown",
+      "why": "待处理工作不受观察门禁限制，在线未知也复原",
+      "record": {
+        "absentSince": 1000,
+        "lastObserved": 1000,
+        "archived": "auto",
+        "deleted": true,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": null,
+      "evidence": {
+        "online": null,
+        "pendingWork": true
+      },
+      "expect": {
+        "absentSince": null,
+        "lastObserved": 1000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "unknown_online_does_not_advance",
+      "why": "在线未知不得当作离线",
+      "record": {
+        "absentSince": null,
+        "lastObserved": null,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": {
+        "t": 5000,
+        "complete": true,
+        "fresh": true
+      },
+      "evidence": {
+        "online": null,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": null,
+        "lastObserved": null,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "missing_observation_does_not_advance",
+      "why": "没有观察（旧 Bridge 或快照缺失）不推进",
+      "record": {
+        "absentSince": null,
+        "lastObserved": null,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": null,
+      "evidence": {
+        "online": false,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": null,
+        "lastObserved": null,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "incomplete_observation_does_not_advance",
+      "why": "快照不完整不推进",
+      "record": {
+        "absentSince": 1000,
+        "lastObserved": 1000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": {
+        "t": 9000,
+        "complete": false,
+        "fresh": true
+      },
+      "evidence": {
+        "online": false,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": 1000,
+        "lastObserved": 1000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "stale_snapshot_does_not_advance",
+      "why": "快照已过期（fresh=false）不推进",
+      "record": {
+        "absentSince": 1000,
+        "lastObserved": 1000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": {
+        "t": 9000,
+        "complete": true,
+        "fresh": false
+      },
+      "evidence": {
+        "online": false,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": 1000,
+        "lastObserved": 1000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "first_absence_starts_candidate",
+      "why": "首次完整离线：记下候选时刻",
+      "record": {
+        "absentSince": null,
+        "lastObserved": null,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": {
+        "t": 5000,
+        "complete": true,
+        "fresh": true
+      },
+      "evidence": {
+        "online": false,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": 5000,
+        "lastObserved": 5000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "duplicate_frame_ignored",
+      "why": "观察时刻等于 lastObserved：重复帧，忽略",
+      "record": {
+        "absentSince": 1000,
+        "lastObserved": 5000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": {
+        "t": 5000,
+        "complete": true,
+        "fresh": true
+      },
+      "evidence": {
+        "online": false,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": 1000,
+        "lastObserved": 5000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "stale_frame_within_tolerance_ignored",
+      "why": "早于已记录时刻且不超过一天：陈旧帧，忽略",
+      "record": {
+        "absentSince": 1000,
+        "lastObserved": 100000000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": {
+        "t": 99999000,
+        "complete": true,
+        "fresh": true
+      },
+      "evidence": {
+        "online": false,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": 1000,
+        "lastObserved": 100000000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "rollback_equal_to_tolerance_ignored",
+      "why": "差距恰为一天仍算陈旧帧",
+      "record": {
+        "absentSince": 100000000,
+        "lastObserved": 200000000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": {
+        "t": 113600000,
+        "complete": true,
+        "fresh": true
+      },
+      "evidence": {
+        "online": false,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": 100000000,
+        "lastObserved": 200000000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "rollback_beyond_tolerance_resets_candidate",
+      "why": "差距超过一天：视为回拨，清候选，lastObserved 改为新时刻",
+      "record": {
+        "absentSince": 100000000,
+        "lastObserved": 200000000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": {
+        "t": 113599999,
+        "complete": true,
+        "fresh": true
+      },
+      "evidence": {
+        "online": false,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": null,
+        "lastObserved": 113599999,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "advances_before_seven_days",
+      "why": "差一毫秒满七天：不归档",
+      "record": {
+        "absentSince": 1000,
+        "lastObserved": 1000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": {
+        "t": 604800999,
+        "complete": true,
+        "fresh": true
+      },
+      "evidence": {
+        "online": false,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": 1000,
+        "lastObserved": 604800999,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "archives_at_seven_days",
+      "why": "满七天：自动归档",
+      "record": {
+        "absentSince": 1000,
+        "lastObserved": 1000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": {
+        "t": 604801000,
+        "complete": true,
+        "fresh": true
+      },
+      "evidence": {
+        "online": false,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": 1000,
+        "lastObserved": 604801000,
+        "archived": "auto",
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "manual_archive_kept",
+      "why": "已手动归档的记录继续计时但不改归档原因",
+      "record": {
+        "absentSince": 1000,
+        "lastObserved": 1000,
+        "archived": "manual",
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": {
+        "t": 604801005,
+        "complete": true,
+        "fresh": true
+      },
+      "evidence": {
+        "online": false,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": 1000,
+        "lastObserved": 604801005,
+        "archived": "manual",
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "tombstone_kept_while_offline",
+      "why": "离线观察不清墓碑，候选照常开始",
+      "record": {
+        "absentSince": null,
+        "lastObserved": null,
+        "archived": null,
+        "deleted": true,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": {
+        "t": 9000,
+        "complete": true,
+        "fresh": true
+      },
+      "evidence": {
+        "online": false,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": 9000,
+        "lastObserved": 9000,
+        "archived": null,
+        "deleted": true,
+        "title": null,
+        "lastActivity": null
+      }
+    },
+    {
+      "name": "candidate_restarts_after_clear",
+      "why": "候选被清掉后再次离线：从新时刻重新计时",
+      "record": {
+        "absentSince": null,
+        "lastObserved": 1000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      },
+      "observation": {
+        "t": 2000,
+        "complete": true,
+        "fresh": true
+      },
+      "evidence": {
+        "online": false,
+        "pendingWork": false
+      },
+      "expect": {
+        "absentSince": 2000,
+        "lastObserved": 2000,
+        "archived": null,
+        "deleted": false,
+        "title": null,
+        "lastActivity": null
+      }
+    }
+  ]
+}

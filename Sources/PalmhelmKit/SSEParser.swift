@@ -51,6 +51,7 @@ public struct SSEParser: Sendable {
 public enum BridgeEventDecoder {
     private struct Sync: Decodable { var highWater: Int; var count: Int; var mode: String }
     private struct Ready: Decodable { var highWater: Int }
+    private struct ArchiveChanged: Decodable { var rev: Int }
     private struct Progress: Decodable {
         var eventKey: String; var state: String; var reason: String?; var queue: QueueMeta?; var stop: StopDisposition?
         private enum CodingKeys: String, CodingKey { case eventKey, state, reason, stopDisposition }
@@ -89,6 +90,8 @@ public enum BridgeEventDecoder {
             if let d = try? decoder.decode(DeviceInfo.self, from: data) { return .device(d) }
         case .transcriptChanged:
             if let c = try? decoder.decode(TranscriptChange.self, from: data) { return .transcriptChanged(c) }
+        case .archiveChanged:
+            if let a = try? decoder.decode(ArchiveChanged.self, from: data) { return .archiveChanged(rev: a.rev) }
         case .ping:
             return .ping
         case .none:

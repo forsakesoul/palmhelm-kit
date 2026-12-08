@@ -269,3 +269,72 @@ public final class ThreadArchiveStore: @unchecked Sendable {
         return true
     }
 }
+
+// MARK: - 展示位置（#150）
+
+/// 本机才知道的、需要把离线会话留在主列表的事实（只影响展示，不写回 Bridge）。
+public struct ArchiveLocalProtection: Sendable, Equatable {
+    public var unconfirmedSend: Bool
+    public var draft: Bool
+    public static let none = ArchiveLocalProtection()
+    public init(unconfirmedSend: Bool = false, draft: Bool = false) { self.unconfirmedSend = unconfirmedSend; self.draft = draft }
+}
+
+/// Bridge 侧的待处理工作：待答审批的数量，以及其他未终态指令。
+public struct ArchiveBridgePending: Sendable, Equatable {
+    public var approvals: Int
+    public var otherWork: Bool
+    public static let none = ArchiveBridgePending()
+    public init(approvals: Int = 0, otherWork: Bool = false) { self.approvals = approvals; self.otherWork = otherWork }
+    public var isPending: Bool { approvals > 0 || otherWork }
+}
+
+/// 一个会话在列表里的位置（远程模式与本机模式共用这一个入口，区别只在记录的来源）。
+public enum ArchivePlacement: Sendable, Equatable {
+    public enum Reason: Sendable, Equatable {
+        case approval(Int)
+        case unconfirmedSend
+        case draft
+        case pendingWork
+
+        /// 主列表行上的原因（离线但仍留在这里）。
+        public var text: String {
+            switch self {
+            case .approval(let n): KitL10n.format("离线 · 有 %lld 条待答审批", n)
+            case .unconfirmedSend: KitL10n.string("离线 · 有未确认的发送")
+            case .draft: KitL10n.string("离线 · 有草稿")
+            case .pendingWork: KitL10n.string("离线 · 有未完成的指令")
+            }
+        }
+    }
+
+    case main(Reason?)
+    case recentlyClosed
+    case archived
+    case hidden
+
+    /// 在线是正证据，Bridge 侧待处理工作同理（Bridge 会随即清掉记录，这里不等下一次同步）。
+    /// 本机保护只留住「最近关闭 / 已归档」；用户亲手删除的墓碑不因草稿重新出现。
+    /// `online` 为 nil（未知）按记录原样处理：记录里的 absentSince 本来就来自 Bridge 的明确离线判定。
+    public static func place(record: ArchiveRecord?, online: Bool?, bridgePending: ArchiveBridgePending = .none, localProtection: ArchiveLocalProtection = .none) -> ArchivePlacement {
+        guard let record, record.deleted || record.archived != nil || record.absentSince != nil else { return .main(nil) }
+        if online == true { return .main(nil) }
+        if bridgePending.isPending { return .main(bridgePending.approvals > 0 ? .approval(bridgePending.approvals) : .pendingWork) }
+        if record.deleted { return .hidden }
+        if localProtection.unconfirmedSend { return .main(.unconfirmedSend) }
+        if localProtection.draft { return .main(.draft) }
+        return record.archived != nil ? .archived : .recentlyClosed
+    }
+}
+
+/// 编组键：标题以 `task_<至少 6 位十六进制>_` 开头的会话同属一个编组。只用于展示分组，不参与身份。
+public enum TeamKey {
+    /// 返回不含结尾下划线的键（如 `task_8dc4d9a5cb40`）；不匹配返回 nil。
+    public static func parse(_ title: String?) -> String? {
+        guard let title, title.hasPrefix("task_") else { return nil }
+        let rest = title.dropFirst("task_".count)
+        let hex = rest.prefix { $0.isASCII && ($0.isNumber || ("a"..."f").contains($0)) }
+        guard hex.count >= 6, rest.dropFirst(hex.count).first == "_" else { return nil }
+        return "task_" + hex
+    }
+}

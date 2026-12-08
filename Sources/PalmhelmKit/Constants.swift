@@ -96,6 +96,7 @@ public enum SSEEventName: String, Sendable {
     case sync, outbox, ready, progress, ping, approval, inbound, targets, device
     case resetRequired = "reset_required"
     case transcriptChanged = "transcript_changed"
+    case archiveChanged = "archive_changed"
 }
 
 /// 指令来源（ApiCommand.origin）：只由 Bridge 的认证适配器设定。

@@ -62,9 +62,20 @@ public struct LensSection: Sendable, Equatable, Identifiable {
     /// 组底说明，如“另有 2 个标签没有 agent”。
     public var footer: String?
     public var collapsedByDefault: Bool
-    public init(id: String, title: String, urgency: Urgency, keys: [String], footer: String? = nil, collapsedByDefault: Bool = false) {
-        self.id = id; self.title = title; self.urgency = urgency; self.keys = keys; self.footer = footer; self.collapsedByDefault = collapsedByDefault
+    /// 「最近关闭」段的显示行（同一编组的成员合成一行）；其它段为空，按 keys 逐行显示。
+    public var rows: [ClosedRow]
+    public init(id: String, title: String, urgency: Urgency, keys: [String], footer: String? = nil, collapsedByDefault: Bool = false, rows: [ClosedRow] = []) {
+        self.id = id; self.title = title; self.urgency = urgency; self.keys = keys; self.footer = footer; self.collapsedByDefault = collapsedByDefault; self.rows = rows
     }
+}
+
+/// 「最近关闭」里的一行：单个会话，或同一编组（`TeamKey`）的多个成员。点开合并行即展开 `keys`。
+public struct ClosedRow: Sendable, Equatable, Identifiable {
+    public var id: String
+    public var title: String
+    public var keys: [String]
+    public var isTeam: Bool { keys.count > 1 }
+    public init(id: String, title: String, keys: [String]) { self.id = id; self.title = title; self.keys = keys }
 }
 
 public enum LensGrouping {
@@ -72,11 +83,34 @@ public enum LensGrouping {
     public static var otherSpace: String { KitL10n.string("其他") }
     static let otherKey = "\u{0}other"
 
-    public static func sections(_ lens: ThreadLens, _ items: [LensInput], spaces: [SpaceInfo]? = nil) -> [LensSection] {
+    /// `closed`：`ArchivePlacement` 判为「最近关闭」的会话；只在空间视角排在最后（收件箱只列需要你处理的）。与主列表在同一次投影里算，不另设可观察状态。
+    public static func sections(_ lens: ThreadLens, _ items: [LensInput], spaces: [SpaceInfo]? = nil, closed: [LensInput] = []) -> [LensSection] {
         switch lens {
-        case .spaces: bySpace(items, spaces: spaces)
+        case .spaces: bySpace(items, spaces: spaces) + (recentlyClosed(closed).map { [$0] } ?? [])
         case .inbox: byUrgency(items)
         }
+    }
+
+    static let closedSectionId = "recentlyClosed"
+
+    /// 「最近关闭（N）」：默认折叠，N 为会话数。同一编组（≥ 2 个成员）合成一行「task_xxxx · N 个窗格」，其余各占一行；行按组内最近活动从新到旧。没有成员返回 nil。
+    public static func recentlyClosed(_ items: [LensInput]) -> LensSection? {
+        guard !items.isEmpty else { return nil }
+        let newestFirst: (LensInput, LensInput) -> Bool = { $0.lastActivity != $1.lastActivity ? $0.lastActivity > $1.lastActivity : $0.key < $1.key }
+        let sorted = items.sorted(by: newestFirst)
+        let teams = Dictionary(grouping: sorted.compactMap { i in TeamKey.parse(i.title).map { ($0, i) } }, by: \.0).filter { $0.value.count > 1 }
+        var rows: [ClosedRow] = []
+        var emitted = Set<String>()
+        for i in sorted {
+            if let team = TeamKey.parse(i.title), let members = teams[team] {
+                guard emitted.insert(team).inserted else { continue }
+                rows.append(ClosedRow(id: "team:\(team)", title: KitL10n.format("%@ · %lld 个窗格", team, members.count), keys: members.map(\.1.key)))
+            } else {
+                rows.append(ClosedRow(id: "key:\(i.key)", title: i.title, keys: [i.key]))
+            }
+        }
+        return LensSection(id: closedSectionId, title: KitL10n.format("最近关闭（%lld）", items.count), urgency: .idle,
+                           keys: rows.flatMap(\.keys), footer: nil, collapsedByDefault: true, rows: rows)
     }
 
     /// 推荐视角：≥ 2 个工作区 → 空间，否则收件箱。
