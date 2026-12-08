@@ -78,9 +78,9 @@ public struct TranscriptThread: Sendable, Equatable {
 
     public init() {}
 
-    /// 首屏补齐（#111）：首次采纳整页后，已加载条目不足 fillTarget 且还有更早历史时，由调用方继续取下一页（空页也算，只要游标在前进）。
+    /// 首屏补齐（#111）：首次采纳整页后，已加载条目不足 fillTarget 且还有更早历史时，由调用方继续取下一页（空页也算，只要游标在前进）。上限 12 页；手动加载可在首屏不足时重新开启。
     public static let fillTarget = 20
-    public static let fillMaxPages = 4
+    public static let fillMaxPages = 12
     /// 补齐的进度（每次整页替换时重开）：已并入的更早页数；空页只推进游标，所以按页数而不是按条数封顶。
     private var fillOpen = false
     private var fillPages = 0
@@ -244,6 +244,8 @@ public struct TranscriptThread: Sendable, Equatable {
         guard page.isAvailable, page.sessionEpoch == sessionEpoch else { return OlderMerge() } // 会话已换：等最新页重来
         refreshKnownReceipts(from: page.items) // 已加载的项 Bridge 现已挂上 receipt：刷新元数据（不插行）
         let previousCursor = nextBefore
+        // 补齐已停（上限或用户手动加载）而首屏仍不足、窗口仍在最新处：这次加载重新开启补齐，一次点击连续取到够数或再次封顶，不再“点一次只多一页空页”。
+        if !fillOpen || fillPages >= Self.fillMaxPages, items.count < Self.fillTarget, !hasRowsBelowWindow, pinnedHit == nil { fillOpen = true; fillPages = 0 }
         fillPages += 1
         defer { if fillOpen, page.nextBefore == previousCursor || !page.hasMore { fillOpen = false } } // 游标不前进 / 到头：补齐结束
         let known = Set(items.map(\.id))

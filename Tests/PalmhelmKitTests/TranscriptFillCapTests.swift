@@ -46,16 +46,45 @@ import Foundation
                 "补齐停止后 items=\(t.items.count)（< \(TranscriptThread.fillTarget)）而 hasMore=\(t.hasMore)、nextBefore=\(t.nextBefore ?? "nil")：停在 \(pages) 页")
     }
 
-    @Test func consecutiveEmptyPagesDoNotLeaveFillStoppedShort() {
+    /// 前 6 页为空、之后每页 10 条：补齐在 8 次请求后凑够 fillTarget。
+    @Test func sixEmptyPagesThenTenItemPagesStillReachTheFillTarget() {
         var t = collapsedThread()
-        let pages = driveFill(&t) { _ in 0 }
+        let pages = driveFill(&t) { $0 <= 6 ? 0 : 10 }
+        #expect(pages == 8)
         expectFillEndedHealthy(t, pages: pages)
     }
 
-    @Test func consecutiveOneItemPagesDoNotLeaveFillStoppedShort() {
+    /// 无限的 1 条页：补齐有上限，请求次数写字面量 12（引用常量的话，旧值 4 也会通过）。
+    @Test func sparsePagesAreBoundedByTheFillCap() {
         var t = collapsedThread()
         let pages = driveFill(&t) { _ in 1 }
-        expectFillEndedHealthy(t, pages: pages)
+        #expect(pages == 12)
+        #expect(t.items.count == 13 && !t.wantsInitialFill && t.hasMore)
+    }
+
+    /// 封顶后用户手动加载：重新开启补齐，一次点击连续取到够数。
+    @Test func manualLoadReopensAStalledFill() {
+        var t = collapsedThread()
+        _ = driveFill(&t) { _ in 0 }
+        #expect(!t.wantsInitialFill)
+        t.applyOlder(page([], before: "m0"), snapshot: t.snapshot, cursor: t.nextBefore)
+        #expect(t.wantsInitialFill, "手动加载重新开启补齐")
+        let pages = driveFill(&t) { _ in 10 }
+        #expect(pages == 2 && t.items.count >= TranscriptThread.fillTarget)
+    }
+
+    /// 在中间阅读（窗口上移、不在最新处）时手动加载不触发补齐。
+    @Test func manualLoadDoesNotReopenWhileReadingAboveLatest() {
+        var t = TranscriptThread()
+        t.applyLatest(page(numbered(80..<100), before: "c1"))
+        for (i, lo) in [60, 40].enumerated() {
+            t.applyOlder(page(numbered(lo..<(lo + 20)), before: "c\(i + 2)"), snapshot: t.snapshot, cursor: "c\(i + 1)")
+        }
+        #expect(t.items.count >= TranscriptThread.fillTarget)
+        t.showOlderRows()
+        #expect(t.hasRowsBelowWindow && !t.wantsInitialFill)
+        t.applyOlder(page(numbered(20..<40), before: "c4"), snapshot: t.snapshot, cursor: "c3")
+        #expect(!t.wantsInitialFill)
     }
 
     /// 对照组：每页 10 条，两页内够 fillTarget，补齐正常停止。证明上面的断言不会误报。
