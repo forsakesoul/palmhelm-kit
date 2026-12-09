@@ -68,6 +68,10 @@ public struct TargetSummary: Codable, Sendable, Equatable, Identifiable {
     public var customTitle: String?
     /// #225：空闲 agent 仍在跑的 shell 后台命令数。Bridge 只在大于 0 时给；缺失 = 未知或没有，界面不能据此显示“无后台命令”。
     public var backgroundCommands: Int?
+    /// 会话运行时（2b-2 起 Bridge 对非 Herdr 目标给出）："palmhelm-run" 或 "plain"；Herdr 目标与旧 Bridge 没有该字段。未知值原样保留。
+    public var runtime: String?
+    /// Herdr 里的目标：没有 runtime。依赖 Herdr 的操作（切换、在 Mac 上显示、改名）只对它们可用。
+    public var isHerdrTarget: Bool { runtime == nil }
     public var id: String { targetId ?? projectName }
     /// 立即插入是否可能可用：nil = 旧 Bridge 未声明，界面不能据此当作「不支持」。
     /// 是否为支持新发送协议的 Bridge：新 Bridge 的每个 target 都带 capabilities（steer 可为 false）；缺字段 = 旧 Bridge，不发 mode / attribution。
@@ -79,12 +83,13 @@ public struct TargetSummary: Codable, Sendable, Equatable, Identifiable {
     /// 直达原生插话的能力（缺省 = 不支持；旧 Bridge 没有该字段）。
     public var nativeSteerEnabled: Bool { capabilities?.nativeSteer == true }
 
-    enum CodingKeys: String, CodingKey { case projectName, online, targetId = "id", agentName, group, kind, status, topic, role, groupShort, location, workspaceId, terminalId, repo, model, capabilities, identityPauseKey, customTitle, backgroundCommands }
+    enum CodingKeys: String, CodingKey { case projectName, online, targetId = "id", agentName, group, kind, status, topic, role, groupShort, location, workspaceId, terminalId, repo, model, capabilities, identityPauseKey, customTitle, backgroundCommands, runtime }
 
     public init(projectName: String, online: Bool? = nil, targetId: String? = nil, agentName: String? = nil, group: String? = nil,
                 kind: String? = nil, status: String? = nil, topic: TargetTopic? = nil, role: String? = nil, groupShort: String? = nil, location: TargetLocation? = nil,
                 repo: TargetRepo? = nil, model: TargetModel? = nil, capabilities: TargetCapabilities? = nil,
-                workspaceId: String? = nil, terminalId: String? = nil, customTitle: String? = nil, backgroundCommands: Int? = nil) {
+                workspaceId: String? = nil, terminalId: String? = nil, customTitle: String? = nil, backgroundCommands: Int? = nil, runtime: String? = nil) {
+        self.runtime = runtime
         self.customTitle = customTitle
         self.backgroundCommands = backgroundCommands
         self.workspaceId = workspaceId
@@ -124,6 +129,7 @@ public struct TargetSummary: Codable, Sendable, Equatable, Identifiable {
         customTitle = try? c.decodeIfPresent(String.self, forKey: .customTitle)
         // 可选提示字段：形状不对时当作未知，不让整条目标解码失败。
         backgroundCommands = (try? c.decodeIfPresent(Int.self, forKey: .backgroundCommands)).flatMap { $0 }
+        runtime = (try? c.decodeIfPresent(String.self, forKey: .runtime)).flatMap { $0 }
     }
 }
 

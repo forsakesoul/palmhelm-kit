@@ -56,6 +56,15 @@ public enum ThreadIdentity {
         }
     }
 
+    /// 会话页副标题里的运行时标签：只认已知值，未知值与没有值（Herdr）不显示。
+    public static func runtimeLabel(_ t: TargetSummary) -> String? {
+        switch t.runtime {
+        case "palmhelm-run": KitL10n.string("palmhelm run")
+        case "plain": KitL10n.string("普通终端")
+        default: nil
+        }
+    }
+
     public static func role(_ t: TargetSummary) -> AgentRole? { t.role.flatMap(AgentRole.init(rawValue:)) }
 
     public static func status(_ t: TargetSummary) -> AgentStatus? { t.status.flatMap(AgentStatus.init(rawValue:)) }
