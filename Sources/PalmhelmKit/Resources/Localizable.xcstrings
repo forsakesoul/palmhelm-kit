@@ -16182,6 +16182,94 @@
         }
       },
       "shouldGenerateSymbols": false
+    },
+    "bridge.msg.inbox.rejected.target_read_only": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This session runs in a plain terminal; Palmhelm can only view it and handle approvals. This message was not sent. Only sessions started with palmhelm run can receive messages."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该会话运行在普通终端，Palmhelm 只能查看和审批，本条消息未发送。用 palmhelm run 启动的会话才能发送。"
+          }
+        }
+      }
+    },
+    "bridge.msg.inbox.rejected.ph_unsupported": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This session was started with palmhelm run and does not support this action yet. Please send from the app."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该会话由 palmhelm run 启动，暂不支持此操作，请在 App 中发送。"
+          }
+        }
+      }
+    },
+    "这个会话在普通终端里运行，只能查看和审批。用 palmhelm run 启动的会话可以从这里发送。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This session runs in a plain terminal, so you can only view it and handle approvals. Start it with palmhelm run to send messages from here."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个会话在普通终端里运行，只能查看和审批。用 palmhelm run 启动的会话可以从这里发送。"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "palmhelm run": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "palmhelm run"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "palmhelm run"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "普通终端": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plain terminal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "普通终端"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
     }
   },
   "version": "1.0"

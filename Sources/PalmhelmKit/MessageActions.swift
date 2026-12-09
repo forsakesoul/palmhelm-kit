@@ -11,8 +11,23 @@ public struct TargetCapabilities: Codable, Sendable, Equatable {
     public var nativeSteer: Bool?
     /// 原生直达立即发送（mode=send_now，可能另起一轮）：与 nativeSteer 分立；缺字段 = 隐藏，false = 灰显，true = 可选。
     public var nativeSendNow: Bool?
-    public init(steer: Bool, queueDeadline: Bool? = nil, nativeSteer: Bool? = nil, nativeSendNow: Bool? = nil) {
-        self.steer = steer; self.queueDeadline = queueDeadline; self.nativeSteer = nativeSteer; self.nativeSendNow = nativeSendNow
+    /// 目标能否从 Palmhelm 发送：false = 只读（运行在普通终端的会话）；缺字段 = 未声明（Herdr 目标、旧 Bridge），不等于可发送也不等于只读。
+    public var send: Bool?
+    public init(steer: Bool, queueDeadline: Bool? = nil, nativeSteer: Bool? = nil, nativeSendNow: Bool? = nil, send: Bool? = nil) {
+        self.steer = steer; self.queueDeadline = queueDeadline; self.nativeSteer = nativeSteer; self.nativeSendNow = nativeSendNow; self.send = send
+    }
+
+    enum CodingKeys: String, CodingKey { case steer, queueDeadline, nativeSteer, nativeSendNow, send }
+
+    /// 其余字段与合成解码逐一相同（steer 必填，类型错误整条失败）；send 是新增的可选提示，形状不对时当作未声明，
+    /// 不让整条目标、整帧 state 或 SSE targets 解码失败。
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        steer = try c.decode(Bool.self, forKey: .steer)
+        queueDeadline = try c.decodeIfPresent(Bool.self, forKey: .queueDeadline)
+        nativeSteer = try c.decodeIfPresent(Bool.self, forKey: .nativeSteer)
+        nativeSendNow = try c.decodeIfPresent(Bool.self, forKey: .nativeSendNow)
+        send = (try? c.decodeIfPresent(Bool.self, forKey: .send)).flatMap { $0 }
     }
 }
 
