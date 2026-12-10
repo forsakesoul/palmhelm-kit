@@ -177,19 +177,19 @@ import Testing
 
 }
 
-// 诊断计数是进程级全局：与既有准备计数用例同在串行套件里，避免并行互扰。
+// 诊断计数挂在 TaskLocal 收集器上（#36），只记 collecting 作用域内的解析，不受并行用例影响。
 extension PreparedMarkdownTests {
     @Test func snapshotPreparesOnceAndSharesTheInlineParse() {
-        MarkdownDiagnostics.enabled = true; MarkdownDiagnostics.reset()
-        defer { MarkdownDiagnostics.enabled = false; MarkdownDiagnostics.reset() }
-        let s = MarkdownRenderSnapshot.prepare(text: "普通的一句话。")
-        let c = MarkdownDiagnostics.snapshot()
-        #expect(c.blockParses == 1 && c.inlineParses == 1)     // 判断“普通段落”与渲染共用这一次，不二次解析
-        #expect(s.plainParagraph != nil)
-        let table = MarkdownRenderSnapshot.prepare(text: "| a | b |\n|---|---|\n| 1 | 2 |")
-        let d = MarkdownDiagnostics.snapshot()
-        #expect(d.blockParses == 2 && d.inlineParses == 1 + 4)   // 每个需要的单元格节点各一次，不是整表一次
-        #expect(table.plainParagraph == nil)
+        MarkdownDiagnostics.collecting { collector in
+            let s = MarkdownRenderSnapshot.prepare(text: "普通的一句话。")
+            let c = collector.snapshot()
+            #expect(c.blockParses == 1 && c.inlineParses == 1)     // 判断“普通段落”与渲染共用这一次，不二次解析
+            #expect(s.plainParagraph != nil)
+            let table = MarkdownRenderSnapshot.prepare(text: "| a | b |\n|---|---|\n| 1 | 2 |")
+            let d = collector.snapshot()
+            #expect(d.blockParses == 2 && d.inlineParses == 1 + 4)   // 每个需要的单元格节点各一次，不是整表一次
+            #expect(table.plainParagraph == nil)
+        }
     }
 
     @Test func plainParagraphOnlyForOneUnformattedParagraph() {

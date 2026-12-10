@@ -69,7 +69,6 @@ import Testing
 }
 
 /// 准备结果（块切分 + 行内解析 + 高亮）与旧的“视图里逐 Text 解析”逐块一致，并且视图生命周期 memo 只在输入变化时重做。
-// 诊断计数是进程级全局；与在主线程渲染 Markdown 的用例（如 MarkdownCodeBorderTests）同处 MainActor，避免渲染中途计入。
 @MainActor @Suite(.serialized) struct PreparedMarkdownTests {
     private func oldInline(_ s: String, _ q: String?) -> AttributedString {
         SearchText.marking((try? AttributedString(markdown: s, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(s), query: q)
@@ -104,31 +103,43 @@ import Testing
     }
 
     @Test func theMemoReparsesOnlyWhenTextOrHighlightChanges() {
-        MarkdownDiagnostics.enabled = true
-        defer { MarkdownDiagnostics.enabled = false }
-        let memo = PreparedMarkdownMemo()
-        MarkdownDiagnostics.reset()
-        for _ in 0..<20 { _ = memo.prepared("段落 **一**\n\n- a", highlight: "段") }
-        #expect(MarkdownDiagnostics.snapshot().blockParses == 1, "相同 text/highlight 20 轮只解析一次")
-        _ = memo.prepared("段落 **一**\n\n- a\n- b", highlight: "段") // 同 ID 增长（改文）
-        #expect(MarkdownDiagnostics.snapshot().blockParses == 2)
-        _ = memo.prepared("段落 **一**\n\n- a\n- b", highlight: "b") // 高亮变化
-        #expect(MarkdownDiagnostics.snapshot().blockParses == 3)
-        _ = memo.prepared("段落 **一**\n\n- a\n- b", highlight: nil)
-        #expect(MarkdownDiagnostics.snapshot().blockParses == 4)
-        let again = memo.prepared("段落 **一**\n\n- a\n- b", highlight: nil)
-        #expect(MarkdownDiagnostics.snapshot().blockParses == 4, "回到稳定输入后又复用")
-        #expect(again.blocks.count == 2)
+        MarkdownDiagnostics.collecting { collector in
+            let memo = PreparedMarkdownMemo()
+            for _ in 0..<20 { _ = memo.prepared("段落 **一**\n\n- a", highlight: "段") }
+            #expect(collector.snapshot().blockParses == 1, "相同 text/highlight 20 轮只解析一次")
+            _ = memo.prepared("段落 **一**\n\n- a\n- b", highlight: "段") // 同 ID 增长（改文）
+            #expect(collector.snapshot().blockParses == 2)
+            _ = memo.prepared("段落 **一**\n\n- a\n- b", highlight: "b") // 高亮变化
+            #expect(collector.snapshot().blockParses == 3)
+            _ = memo.prepared("段落 **一**\n\n- a\n- b", highlight: nil)
+            #expect(collector.snapshot().blockParses == 4)
+            let again = memo.prepared("段落 **一**\n\n- a\n- b", highlight: nil)
+            #expect(collector.snapshot().blockParses == 4, "回到稳定输入后又复用")
+            #expect(again.blocks.count == 2)
+        }
     }
 
     @Test func oversizedTextIsNotRetained() {
-        MarkdownDiagnostics.enabled = true
-        defer { MarkdownDiagnostics.enabled = false }
-        let memo = PreparedMarkdownMemo()
-        let huge = String(repeating: "长", count: PreparedMarkdownMemo.retainLimitUTF8 / 3 + 10)
-        MarkdownDiagnostics.reset()
-        _ = memo.prepared(huge, highlight: nil)
-        _ = memo.prepared(huge, highlight: nil)
-        #expect(MarkdownDiagnostics.snapshot().blockParses == 2, "超过留存上限的文本不驻留解析副本")
+        MarkdownDiagnostics.collecting { collector in
+            let memo = PreparedMarkdownMemo()
+            let huge = String(repeating: "长", count: PreparedMarkdownMemo.retainLimitUTF8 / 3 + 10)
+            _ = memo.prepared(huge, highlight: nil)
+            _ = memo.prepared(huge, highlight: nil)
+            #expect(collector.snapshot().blockParses == 2, "超过留存上限的文本不驻留解析副本")
+        }
+    }
+
+    // #36 正控：收集器之外的解析（别的线程 / Task、没有收集器的并行用例或视图）不进本收集器。
+    @Test func parsesOutsideTheCollectorAreNotCounted() {
+        _ = PreparedMarkdown(text: "收集前的解析", highlight: nil)
+        let seen = MarkdownDiagnostics.collecting { collector in
+            _ = PreparedMarkdown(text: "作用域内", highlight: nil)   // 计 1
+            let done = DispatchSemaphore(value: 0)
+            Thread { _ = PreparedMarkdown(text: "另一个线程", highlight: nil); _ = PreparedMarkdown(text: "又一次", highlight: nil); done.signal() }.start()
+            done.wait()
+            return collector.snapshot().blockParses
+        }
+        _ = PreparedMarkdown(text: "收集后的解析", highlight: nil)
+        #expect(seen == 1, "只有作用域内的一次解析被计数：\(seen)")
     }
 }
