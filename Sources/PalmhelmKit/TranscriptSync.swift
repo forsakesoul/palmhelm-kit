@@ -94,10 +94,42 @@ public enum TranscriptPresentation {
         return confirmed == current
     }
 
-    /// 已连接、尚未 settled，且“最近一次确认的就是这个线程并且已有 .ok 内容”不成立时显示骨架；断线一律不显示（保留原断线说明）。
-    /// confirmed 只在确认时被替换、不随停用清空，所以它的 targetId 就是最近一次确认的线程；A→B→A 回到 A 时最近确认是 B，仍先骨架。
+    /// 已连接、尚未 settled 且没有 .ok 内容缓存时显示骨架；断线一律不显示（保留原断线说明）。
+    /// 有 .ok 缓存（含 A→B→A 切回 A）先显示上次内容再后台刷新：迟到应答由 TranscriptReadGate.accepts 拦截，与显示规则无关；
+    /// 被淘汰的线程 status 回到 .loading，不会以空的 .ok 露出。
+    /// 它只看 status，看不到 hasContent / stale / 首读截止：视图以 `contentState(...)` 为准，这里只保留给旧调用点（`contentState == .skeleton` 时它一定为真）。
     public static func showsSkeleton(targetId: String, connected: Bool, current: TranscriptActivation.Token?, confirmed: TranscriptActivation.Token?, status: TranscriptThread.Status?) -> Bool {
-        connected && !isSettled(targetId: targetId, current: current, confirmed: confirmed) && !(confirmed?.targetId == targetId && status == .ok)
+        connected && !isSettled(targetId: targetId, current: current, confirmed: confirmed) && status != .ok
+    }
+
+    /// 线程内容区该显示什么（两端共用的状态全覆盖）。
+    public enum ContentState: Sendable, Equatable {
+        /// 已连接、没有缓存、首个应答还没到：骨架。
+        case skeleton
+        /// 有缓存、新激活尚未确认：显示缓存，并提示「正在更新」。
+        case updating
+        /// 有缓存但读取失败或断线：显示缓存与「无法更新，显示的是上次内容」。
+        case staleCached
+        /// 没有缓存，首个应答失败/不可用，或首读超过截止：「还没读到会话记录」+ 重试。
+        case noContentRetry
+        /// 没有缓存且断线：沿用原断线说明。
+        case disconnected
+        /// 正常内容。
+        case content
+    }
+
+    /// settled：`isSettled` 的结果。hasContent：线程已有可显示的条目。stale：已有内容但最近一次读取失败（TranscriptThread.stale）。firstReadExpired：本次激活的首读截止已到（一次性任务写入，不是时钟）。
+    public static func contentState(connected: Bool, settled: Bool, status: TranscriptThread.Status?, hasContent: Bool, stale: Bool, firstReadExpired: Bool) -> ContentState {
+        let failed: Bool
+        switch status {
+        case .failed, .unavailable: failed = true
+        default: failed = stale // 有内容的临时失败：status 仍是 .ok，由 stale 表达
+        }
+        guard connected else { return hasContent ? .staleCached : .disconnected }
+        if hasContent { return failed ? .staleCached : (settled ? .content : .updating) }
+        if status == .ok { return settled ? .content : .updating } // 空会话的 .ok 缓存：不盖骨架，与 showsSkeleton 一致
+        if firstReadExpired || (settled && failed) { return .noContentRetry }
+        return settled ? .content : .skeleton
     }
 }
 

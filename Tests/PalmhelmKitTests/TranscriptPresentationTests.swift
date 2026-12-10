@@ -26,10 +26,11 @@ import Testing
         var a = TranscriptActivation(); let ta = a.activate("A")
         let tb = a.activate("B")
         #expect(skeleton("B", a, confirmed: ta, status: nil))           // A→B，最近确认 A，B 未确认
-        #expect(skeleton("B", a, confirmed: ta, status: .ok))           // B 即使有 .ok 缓存，最近确认不是 B 也先骨架
+        #expect(!skeleton("B", a, confirmed: ta, status: .ok))          // B 有 .ok 缓存且未确认：先显示缓存，不出骨架
         #expect(!skeleton("B", a, confirmed: tb, status: .ok))          // B 确认后
         _ = a.activate("A")                                              // B→A：最近确认是 B
-        #expect(skeleton("A", a, confirmed: tb, status: .ok))           // A 有缓存也不能沿上一次 A 的确认免骨架
+        #expect(!skeleton("A", a, confirmed: tb, status: .ok))          // A→B→A：A 有 .ok 缓存，切回不出骨架
+        #expect(skeleton("A", a, confirmed: tb, status: .loading))      // 被淘汰（.loading）的线程仍先骨架
     }
 
     @Test func settledComparesTheWholeTokenNotJustTheTarget() {
@@ -58,5 +59,71 @@ import Testing
         var a = TranscriptActivation(); let t = a.activate("A"); a.deactivate()
         #expect(!skeleton("A", a, confirmed: t, status: .ok))
         #expect(a.current == nil)
+    }
+
+    // MARK: content(...) 状态全覆盖（表驱动）
+
+    private typealias S = TranscriptThread.Status
+    private struct Row { let connected: Bool; let settled: Bool; let status: S?; let hasContent: Bool; let expired: Bool; var stale = false; let want: TranscriptPresentation.ContentState }
+
+    @Test func contentStateTable() {
+        let fail: S = .failed("x")
+        let rows: [Row] = [
+            // 断线：有内容 → staleCached；无内容 → disconnected（不看 settled / expired）
+            Row(connected: false, settled: false, status: .ok, hasContent: true, expired: false, want: .staleCached),
+            Row(connected: false, settled: true, status: fail, hasContent: true, expired: true, want: .staleCached),
+            Row(connected: false, settled: false, status: nil, hasContent: false, expired: true, want: .disconnected),
+            Row(connected: false, settled: true, status: .ok, hasContent: false, expired: false, want: .disconnected),
+            // 有缓存：未确认 → updating；确认 → content；读取失败/不可用 → staleCached
+            Row(connected: true, settled: false, status: .ok, hasContent: true, expired: false, want: .updating),
+            Row(connected: true, settled: false, status: .ok, hasContent: true, expired: true, want: .updating),
+            Row(connected: true, settled: true, status: .ok, hasContent: true, expired: false, want: .content),
+            Row(connected: true, settled: true, status: fail, hasContent: true, expired: false, want: .staleCached),
+            Row(connected: true, settled: true, status: .unavailable, hasContent: true, expired: false, want: .staleCached),
+            Row(connected: true, settled: false, status: fail, hasContent: true, expired: false, want: .staleCached),
+            // 有内容的临时失败：status 仍是 .ok，stale 为真 → staleCached
+            Row(connected: true, settled: true, status: .ok, hasContent: true, expired: false, stale: true, want: .staleCached),
+            Row(connected: true, settled: false, status: .ok, hasContent: true, expired: false, stale: true, want: .staleCached),
+            // 无缓存：未确认 → 骨架；首读截止 → noContentRetry；确认为失败/不可用 → noContentRetry
+            Row(connected: true, settled: false, status: nil, hasContent: false, expired: false, want: .skeleton),
+            Row(connected: true, settled: false, status: .loading, hasContent: false, expired: false, want: .skeleton),
+            Row(connected: true, settled: false, status: .loading, hasContent: false, expired: true, want: .noContentRetry),
+            Row(connected: true, settled: false, status: nil, hasContent: false, expired: true, want: .noContentRetry),
+            Row(connected: true, settled: true, status: fail, hasContent: false, expired: false, want: .noContentRetry),
+            Row(connected: true, settled: true, status: .unavailable, hasContent: false, expired: false, want: .noContentRetry),
+            Row(connected: true, settled: false, status: fail, hasContent: false, expired: false, want: .skeleton),   // 旧失败 + 新激活未确认：等首个应答或截止
+            Row(connected: true, settled: false, status: fail, hasContent: false, expired: true, want: .noContentRetry),
+            // 空会话（.ok、没有条目）：不盖骨架
+            Row(connected: true, settled: false, status: .ok, hasContent: false, expired: false, want: .updating),
+            Row(connected: true, settled: true, status: .ok, hasContent: false, expired: false, want: .content),
+            // 已确认但状态还是 loading（不应发生）：不卡骨架
+            Row(connected: true, settled: true, status: .loading, hasContent: false, expired: false, want: .content),
+        ]
+        for r in rows {
+            let got = TranscriptPresentation.contentState(connected: r.connected, settled: r.settled, status: r.status, hasContent: r.hasContent, stale: r.stale, firstReadExpired: r.expired)
+            #expect(got == r.want, "connected=\(r.connected) settled=\(r.settled) status=\(String(describing: r.status)) hasContent=\(r.hasContent) expired=\(r.expired) → \(got)")
+        }
+    }
+
+    @Test func contentWithFailureAndUnconfirmedDiffersFromShowsSkeleton() {
+        // 有内容 + failed/unavailable + 未确认：contentState 是 staleCached（保留内容），而 showsSkeleton 只看 status（!= .ok → true）。
+        // 视图以 contentState 为准；Mac 的真实失败路径里有内容时 status 仍是 .ok（stale=true），不会出现这个组合。
+        var a = TranscriptActivation(); _ = a.activate("A")
+        for st in [S.unavailable, .failed("x")] {
+            #expect(TranscriptPresentation.contentState(connected: true, settled: false, status: st, hasContent: true, stale: false, firstReadExpired: false) == .staleCached)
+            #expect(TranscriptPresentation.showsSkeleton(targetId: "A", connected: true, current: a.current, confirmed: nil, status: st))
+        }
+    }
+
+    @Test func contentSkeletonImpliesShowsSkeletonRule() {
+        // content == .skeleton 时 showsSkeleton 一定为 true（骨架只在已连接、未确认、没有 .ok 缓存时出现）；反向不要求：
+        // showsSkeleton 看不到 hasContent / 首读截止，两端视图以 contentState(...) 为准。
+        var a = TranscriptActivation(); _ = a.activate("A")
+        let statuses: [S?] = [nil, .loading, .ok, .unavailable, .failed("x")]
+        for st in statuses { for hasContent in [false, true] { for expired in [false, true] {
+            let c = TranscriptPresentation.contentState(connected: true, settled: false, status: st, hasContent: hasContent, stale: false, firstReadExpired: expired)
+            let s = TranscriptPresentation.showsSkeleton(targetId: "A", connected: true, current: a.current, confirmed: nil, status: st)
+            if c == .skeleton { #expect(s) }
+        } } }
     }
 }
