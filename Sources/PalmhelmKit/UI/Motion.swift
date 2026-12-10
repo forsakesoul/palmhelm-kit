@@ -11,7 +11,7 @@ public enum PalmhelmMotion {
     public static let switchSkeletonMs = 220
     public static let ease = Animation.timingCurve(controlPoints.x1, controlPoints.y1, controlPoints.x2, controlPoints.y2, duration: expandDuration)
     public static let quick = Animation.timingCurve(controlPoints.x1, controlPoints.y1, controlPoints.x2, controlPoints.y2, duration: collapseDuration)
-    public static let shimmer = Animation.linear(duration: 1.1).repeatForever(autoreverses: false)
+    public static let shimmer = Animation.linear(duration: 1.1).repeatForever(autoreverses: false) // motion-ok: SkeletonShimmerBars 在非前台 / 减弱动态 / 10 秒后停止
     /// 展开内容的进出：从上方滑入并淡入（计算属性：AnyTransition 不是 Sendable，不能做全局常量）。
     public static var reveal: AnyTransition { .move(edge: .top).combined(with: .opacity) }
 }
@@ -239,31 +239,55 @@ private struct SkeletonFillView: View {
 }
 
 /// 灰条层 + 一道流光：渐变铺满整个区域，用同一灰条 Shape 做 mask（气泡背景不跟着闪）。减少动态效果时没有渐变分支。
-private struct SkeletonShimmerBars: View {
+/// 流光只在前台且出现后 10 秒内循环：失焦 / 后台时 repeatForever 会每帧触发整窗布局，空耗 40%+ CPU（#296）；
+/// 加载慢或卡住时也不无限空转。每次回到前台重新给 10 秒。
+struct SkeletonShimmerBars: View {
     let spec: SkeletonSpec
     let barColor: Color
     let shimmerColor: Color
     @State private var phase: CGFloat = -0.6
+    @State private var expired = false
     @Environment(\.accessibilityReduceMotion) private var reduce
+    #if os(macOS)
+    @Environment(\.controlActiveState) private var activeState
+    private var foreground: Bool { activeState == .key }
+    #else
+    @Environment(\.scenePhase) private var scenePhase
+    private var foreground: Bool { scenePhase == .active }
+    #endif
+
+    /// 流光是否应当循环（纯函数，便于单测）。
+    static func shimmerRuns(reduce: Bool, foreground: Bool, expired: Bool) -> Bool {
+        !reduce && foreground && !expired
+    }
+
+    static let runSeconds = 10.0
 
     var body: some View {
+        let animating = Self.shimmerRuns(reduce: reduce, foreground: foreground, expired: expired)
         let bars = SkeletonLayerShape(spec: spec, layer: .bars)
         ZStack {
             bars.fill(barColor)
-            if !reduce {
+            if animating {
                 LinearGradient(colors: [.clear, shimmerColor, .clear], startPoint: UnitPoint(x: phase - 0.3, y: 0.5), endPoint: UnitPoint(x: phase + 0.3, y: 0.5))
                     .mask(bars.fill(Color.black))
             }
         }
-        .onAppear { run(reduce) }
-        .onChange(of: reduce) { _, r in run(r) }
+        .onAppear { run(animating) }
+        .onChange(of: animating) { _, a in run(a) }
+        .task(id: foreground) {
+            expired = false
+            guard foreground else { return }
+            try? await Task.sleep(for: .seconds(Self.runSeconds))
+            if !Task.isCancelled { expired = true }
+        }
     }
 
-    private func run(_ reduce: Bool) {
+    private func run(_ animating: Bool) {
         var t = Transaction(animation: nil); t.disablesAnimations = true
-        withTransaction(t) { phase = -0.6 } // 先无动画复位到起点，再（仅非减弱动态）启动一次循环
-        guard !reduce else { return }
-        withAnimation(PalmhelmMotion.shimmer) { phase = 1.6 }
+        withTransaction(t) { phase = -0.6 } // 先无动画复位到起点，再（仅在应当流光时）启动一次循环
+        guard animating else { return }
+        withAnimation(PalmhelmMotion.shimmer) { phase = 1.6 } // motion-ok: SkeletonShimmerBars 在非前台 / 减弱动态 / 10 秒后停止
     }
 }
 #endif
