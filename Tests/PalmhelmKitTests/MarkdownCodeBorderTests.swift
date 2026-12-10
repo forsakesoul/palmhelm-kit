@@ -21,9 +21,13 @@ import Testing
     }
 
     private struct Diff {
-        let count: Int
+        let count: Int          // 任意通道不同的像素数
         let first: (x: Int, y: Int)
         let box: (minX: Int, minY: Int, maxX: Int, maxY: Int)
+        let maxDelta: Int       // 单通道最大差
+        let ones: Int           // 最大通道差恰为 1 的像素数（文字抗锯齿噪声）
+        let bigs: Int           // 最大通道差 ≥ 2 的像素数（真实渲染差异）
+        let bigBox: (minX: Int, minY: Int, maxX: Int, maxY: Int)?
     }
 
     private func shot<V: View>(_ view: V) throws -> Shot {
@@ -32,6 +36,10 @@ import Testing
         let renderer = ImageRenderer(content: framed)
         renderer.scale = 2
         guard let image = renderer.cgImage else { throw RenderError.render }
+        return try Self.shot(of: image)
+    }
+
+    private static func shot(of image: CGImage) throws -> Shot {
         let w = image.width, h = image.height
         var rgba = [UInt8](repeating: 0, count: w * h * 4)
         let drawn = rgba.withUnsafeMutableBytes { p -> Bool in
@@ -42,7 +50,7 @@ import Testing
             return true
         }
         guard drawn else { throw RenderError.render }
-        return Shot(width: w, height: h, rgba: rgba, png: try Self.encode(image), image: image)
+        return Shot(width: w, height: h, rgba: rgba, png: try encode(image), image: image)
     }
 
     private static func encode(_ image: CGImage) throws -> Data {
@@ -54,16 +62,26 @@ import Testing
     }
 
     /// 尺寸不同时由调用方先报；这里只比较同尺寸图。
+    /// #35：Text 栅格化在并行负载下偶发单通道 ±1 的抗锯齿差异（实测 23 个像素，全在字形边缘），所以按差值分档：
+    /// ±1 只计数，|Δ| ≥ 2 才是真实渲染差异。
     private func diff(_ a: Shot, _ b: Shot) -> Diff? {
-        var count = 0, first = (x: 0, y: 0), box = (minX: Int.max, minY: Int.max, maxX: -1, maxY: -1)
+        var count = 0, ones = 0, bigs = 0, maxDelta = 0, first = (x: 0, y: 0)
+        var box = (minX: Int.max, minY: Int.max, maxX: -1, maxY: -1)
+        var bigBox = (minX: Int.max, minY: Int.max, maxX: -1, maxY: -1)
         for y in 0..<a.height { for x in 0..<a.width {
             let o = (y * a.width + x) * 4
             if a.rgba[o..<o + 4] == b.rgba[o..<o + 4] { continue }
+            let delta = (0..<4).map { abs(Int(a.rgba[o + $0]) - Int(b.rgba[o + $0])) }.max()!
             if count == 0 { first = (x, y) }
             count += 1
+            maxDelta = max(maxDelta, delta)
             box = (min(box.minX, x), min(box.minY, y), max(box.maxX, x), max(box.maxY, y))
+            if delta >= 2 {
+                bigs += 1
+                bigBox = (min(bigBox.minX, x), min(bigBox.minY, y), max(bigBox.maxX, x), max(bigBox.maxY, y))
+            } else { ones += 1 }
         } }
-        return count == 0 ? nil : Diff(count: count, first: first, box: box)
+        return count == 0 ? nil : Diff(count: count, first: first, box: box, maxDelta: maxDelta, ones: ones, bigs: bigs, bigBox: bigs > 0 ? bigBox : nil)
     }
 
     /// 失败时把两张原图和包围框裁切写到临时目录，返回路径说明。
@@ -88,7 +106,9 @@ import Testing
             return
         }
         let d = diff(a, b)
-        #expect(d == nil, "像素不同 \(d?.count ?? 0) 个，首个 \(d?.first ?? (0, 0))，包围框 \(d?.box ?? (0, 0, 0, 0))；图：\(dump(a, b, d, tag: "nil"))")
+        let bigs = d?.bigs ?? 0
+        #expect(bigs == 0, "|Δ|≥2 的像素 \(bigs) 个，包围框 \(d?.bigBox.map { "\($0)" } ?? "-")；maxΔ \(d?.maxDelta ?? 0)，|Δ|=1 的像素 \(d?.ones ?? 0) 个，首个差异 \(d?.first ?? (0, 0))，总包围框 \(d?.box ?? (0, 0, 0, 0))；图：\(dump(a, b, d, tag: "nil"))")
+        if let d, bigs == 0 { print("MarkdownCodeBorderTests: 抗锯齿 ±1 噪声 \(d.ones) 像素（不算回归）") }
         if d == nil, a.png != b.png { print("MarkdownCodeBorderTests: 像素相同但 PNG 字节不同（编码差异，不算回归）") }
     }
 
