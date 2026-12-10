@@ -27,6 +27,8 @@ jobs:
     runs-on: [self-hosted, macos, arm64, xcode, swift]
     steps:
       - uses: actions/checkout@v7
+      - name: motion gate
+        run: scripts/check-motion.sh
       - name: swift build
         run: swift build
       - name: swift test
