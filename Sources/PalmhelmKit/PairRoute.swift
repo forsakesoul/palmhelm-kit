@@ -62,6 +62,26 @@ public enum PairRoute {
         send: @escaping (BridgeEndpoint) async throws -> R,
         reportedSpki: (R) -> String?
     ) async -> Result<Success<R>, Failure> {
+        await pair(candidates: candidates, expectedSpki: expectedSpki, probeDeadline: probeDeadline, sendDeadline: sendDeadline,
+                   deadlineSleep: realSleep, probe: probe, confirm: confirm, send: send, reportedSpki: reportedSpki)
+    }
+
+    /// 线上用的期限计时：真实时钟。
+    static let realSleep: @MainActor (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }
+
+    /// 与公开入口同一实现；deadlineSleep 只给测试注入可手动触发的期限，线上始终是 realSleep（#37：不靠墙钟断言回退）。
+    @MainActor
+    static func pair<R: Sendable>(
+        candidates: [BridgeEndpoint],
+        expectedSpki: String?,
+        probeDeadline: Double,
+        sendDeadline: Double,
+        deadlineSleep: @escaping @MainActor (Double) async throws -> Void,
+        probe: @escaping (BridgeEndpoint) async throws -> String,
+        confirm: (String) async -> Bool,
+        send: @escaping (BridgeEndpoint) async throws -> R,
+        reportedSpki: (R) -> String?
+    ) async -> Result<Success<R>, Failure> {
         var tried: [String] = []
         var confirmed: String?
         for ep in candidates.prefix(maxCandidates) {
@@ -71,7 +91,7 @@ public enum PairRoute {
             if ep.transport == .https {
                 let spki: String
                 do {
-                    spki = try await withDeadline(probeDeadline) { try await probe(ep) }
+                    spki = try await withDeadline(probeDeadline, sleep: deadlineSleep) { try await probe(ep) }
                 } catch {
                     // 探测阶段的任何网络失败都只说明这个地址没连上：换下一个
                     guard EndpointRotation.isNetworkFailure(error) else { return .failure(.stopped(error)) }
@@ -88,7 +108,7 @@ public enum PairRoute {
                 endpoint.spkiSha256 = spki
             }
             do {
-                let response = try await withDeadline(sendDeadline) { try await send(endpoint) }
+                let response = try await withDeadline(sendDeadline, sleep: deadlineSleep) { try await send(endpoint) }
                 if ep.transport == .https {
                     // 严格相等：https 下 Bridge 必须回报与握手一致的指纹；缺失也拒绝（O1-347 R1）
                     guard let reported = reportedSpki(response) else { return .failure(.stopped(PairRouteError.reportedFingerprintMissing)) }
@@ -107,11 +127,11 @@ public enum PairRoute {
 
     /// 绝对期限：超过 seconds 即抛出 URLError(.timedOut)，并取消未完成的操作（不依赖空闲超时）。
     @MainActor
-    static func withDeadline<T: Sendable>(_ seconds: Double, _ operation: @escaping () async throws -> T) async throws -> T {
+    static func withDeadline<T: Sendable>(_ seconds: Double, sleep: @escaping @MainActor (Double) async throws -> Void = realSleep, _ operation: @escaping () async throws -> T) async throws -> T {
         let work = Task { try await operation() }
         let clock = DeadlineClock()
         let timer = Task {
-            try await Task.sleep(for: .seconds(seconds))
+            try await sleep(seconds)
             clock.fired = true
             work.cancel()
         }

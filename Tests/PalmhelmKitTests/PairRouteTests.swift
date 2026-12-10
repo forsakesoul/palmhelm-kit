@@ -166,21 +166,62 @@ import Foundation
     }
 
     // O1-347 S1：绝对期限。探测超过期限即视为该地址不可达；配对请求超过期限即结果不确定。
-    @Test func probeAbsoluteDeadlineFallsBackQuickly() async {
+    // #37：并行套件里别的 @MainActor 测试占住主线程时，真实 0.2s 定时器会被推迟，墙钟断言不可靠。
+    // 可控用例用手动触发的期限时钟，先等首地址探测确已进入再触发，只断言状态转换，不看耗时。
+    @MainActor private final class ManualDeadline {
+        var calls = 0
+        var fire = false
+        /// 第一次调用是首地址探测的期限计时器：等 fire；之后的计时器（第二地址探测、发送）永不到点，由 withDeadline 在操作结束后取消。
+        func sleep(_ seconds: Double) async throws {
+            calls += 1
+            if calls == 1 { while !fire { try await Task.sleep(for: .milliseconds(2)) } }
+            else { try await Task.sleep(for: .seconds(3600)) }
+        }
+    }
+
+    @Test func probeDeadlineCancelsTheFirstProbeAndFallsBackToTheSecondAddress() async {
+        let clock = ManualDeadline()
+        let log = Log()
+        let driver = Task { @MainActor in
+            while !log.all.contains("entered:192.168.1.5") { try await Task.sleep(for: .milliseconds(2)) }
+            clock.fire = true
+        }
+        let result = await PairRoute.pair(
+            candidates: [lan, ts], expectedSpki: nil, probeDeadline: 1, sendDeadline: 1,
+            deadlineSleep: { try await clock.sleep($0) },
+            probe: { ep in
+                log.add("entered:\(ep.host)")
+                if ep.host == "192.168.1.5" {
+                    do { try await Task.sleep(for: .seconds(20)) } catch { log.add("cancelled:\(ep.host)"); throw error }
+                }
+                return "S"
+            },
+            confirm: { _ in true },
+            send: { ep -> String in log.add("send:\(ep.host)"); return "ok" },
+            reportedSpki: { _ in "S" })
+        driver.cancel()
+        guard case .success(let s) = result else { Issue.record("应当换到第二地址：\(result)"); return }
+        #expect(s.endpoint.host == ts.host)
+        #expect(log.all == ["entered:192.168.1.5", "cancelled:192.168.1.5", "entered:mac.tailnet.ts.net", "send:mac.tailnet.ts.net"], "首探测被取消、只发送一次：\(log.all)")
+    }
+
+    // 真实计时集成检查：首地址探测睡 30s，任何合理的 MainActor 拥塞下都不会“自然成功”，所以主线程被占几秒只会变慢，不会换错结论。
+    @Test func realTimerProbeDeadlineFallsBack() async {
         let start = Date()
         let result = await PairRoute.pair(
             candidates: [lan, ts], expectedSpki: nil,
             probeDeadline: 0.2,
             probe: { ep in
-                if ep.host == "192.168.1.5" { try await Task.sleep(for: .seconds(5)) }
+                if ep.host == "192.168.1.5" { try await Task.sleep(for: .seconds(30)) }
                 return "S"
             },
             confirm: { _ in true },
             send: { _ -> String in "ok" },
             reportedSpki: { _ in "S" })
-        guard case .success(let s) = result else { Issue.record("应当换到第二地址：\(result)"); return }
-        #expect(s.endpoint.host == ts.host)
-        #expect(Date().timeIntervalSince(start) < 3, "不等待探测的空闲超时")
+        let elapsed = Date().timeIntervalSince(start)
+        guard case .success(let s) = result else { Issue.record("应当换到第二地址：\(result)，耗时 \(elapsed)s"); return }
+        #expect(s.endpoint.host == ts.host, "实际 host \(s.endpoint.host)，耗时 \(elapsed)s")
+        #expect(elapsed < 10, "不等待探测的空闲超时：耗时 \(elapsed)s")
     }
 
     @Test func sendAbsoluteDeadlineIsOutcomeUnknown() async {
@@ -189,7 +230,7 @@ import Foundation
             sendDeadline: 0.2,
             probe: { _ in "S" },
             confirm: { _ in true },
-            send: { _ -> String in try await Task.sleep(for: .seconds(5)); return "ok" },
+            send: { _ -> String in try await Task.sleep(for: .seconds(30)); return "ok" },
             reportedSpki: { _ in "S" })
         guard case .failure(.resultUnknown) = result else { Issue.record("配对请求超过绝对期限应为结果不确定：\(result)"); return }
     }
