@@ -77,7 +77,7 @@ public struct SkeletonBlock: View {
     public var height: CGFloat
     public var cornerRadius: CGFloat
     @State private var phase: CGFloat = 0
-    @Environment(\.accessibilityReduceMotion) private var reduce
+    @State private var running = false
 
     public init(width: CGFloat? = nil, height: CGFloat = 14, cornerRadius: CGFloat = 6) {
         self.width = width; self.height = height; self.cornerRadius = cornerRadius
@@ -94,18 +94,19 @@ public struct SkeletonBlock: View {
                     .offset(x: -band + phase * (g.size.width + band))
             })
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .onAppear { shimmer(reduce) }
-            .onChange(of: reduce) { _, r in shimmer(r) }
+            .shimmerGate($running)
+            .onAppear { shimmer(running) }
+            .onChange(of: running) { _, r in shimmer(r) }
             .accessibilityHidden(true)
     }
 
-    // 减少动态效果：停掉流光（用不带动画的事务覆盖 repeatForever）；否则循环。
-    private func shimmer(_ reduce: Bool) {
-        if reduce {
+    // 不该流光时（减弱动态 / 非前台 / 超过 10 秒）：用不带动画的事务覆盖 repeatForever 并复位；否则循环。
+    private func shimmer(_ run: Bool) {
+        if !run {
             var t = Transaction(animation: nil); t.disablesAnimations = true
             withTransaction(t) { phase = 0 }
         } else {
-            withAnimation(PalmhelmMotion.shimmer) { phase = 1 }
+            withAnimation(PalmhelmMotion.shimmer) { phase = 1 } // motion-ok: shimmerGate：非前台 / 减弱动态 / 10 秒后停止
         }
     }
 }
@@ -238,14 +239,10 @@ private struct SkeletonFillView: View {
     }
 }
 
-/// 灰条层 + 一道流光：渐变铺满整个区域，用同一灰条 Shape 做 mask（气泡背景不跟着闪）。减少动态效果时没有渐变分支。
-/// 流光只在前台且出现后 10 秒内循环：失焦 / 后台时 repeatForever 会每帧触发整窗布局，空耗 40%+ CPU（#296）；
-/// 加载慢或卡住时也不无限空转。每次回到前台重新给 10 秒。
-struct SkeletonShimmerBars: View {
-    let spec: SkeletonSpec
-    let barColor: Color
-    let shimmerColor: Color
-    @State private var phase: CGFloat = -0.6
+/// 骨架流光的统一启停：只在「未减弱动态、在前台、出现后 10 秒内」循环，两处骨架（SkeletonBlock、SkeletonShimmerBars）共用。
+/// 失焦 / 后台时 repeatForever 会每帧触发整窗布局，空耗 40%+ CPU（#296）；加载慢或卡住时也不无限空转。每次回到前台重新给 10 秒。
+struct ShimmerGate: ViewModifier {
+    var running: SwiftUI.Binding<Bool>
     @State private var expired = false
     @Environment(\.accessibilityReduceMotion) private var reduce
     #if os(macOS)
@@ -256,38 +253,58 @@ struct SkeletonShimmerBars: View {
     private var foreground: Bool { scenePhase == .active }
     #endif
 
+    static let runSeconds = 10.0
+
     /// 流光是否应当循环（纯函数，便于单测）。
     static func shimmerRuns(reduce: Bool, foreground: Bool, expired: Bool) -> Bool {
         !reduce && foreground && !expired
     }
 
-    static let runSeconds = 10.0
+    func body(content: Content) -> some View {
+        let now = Self.shimmerRuns(reduce: reduce, foreground: foreground, expired: expired)
+        content
+            .onAppear { running.wrappedValue = now }
+            .onChange(of: now) { _, n in running.wrappedValue = n }
+            .task(id: foreground) {
+                expired = false
+                guard foreground else { return }
+                try? await Task.sleep(for: .seconds(Self.runSeconds))
+                if !Task.isCancelled { expired = true }
+            }
+    }
+}
+
+extension View {
+    func shimmerGate(_ running: SwiftUI.Binding<Bool>) -> some View { modifier(ShimmerGate(running: running)) }
+}
+
+/// 灰条层 + 一道流光：渐变铺满整个区域，用同一灰条 Shape 做 mask（气泡背景不跟着闪）。不流光时没有渐变分支。启停见 ShimmerGate。
+private struct SkeletonShimmerBars: View {
+    let spec: SkeletonSpec
+    let barColor: Color
+    let shimmerColor: Color
+    @State private var phase: CGFloat = -0.6
+    @State private var running = false
 
     var body: some View {
-        let animating = Self.shimmerRuns(reduce: reduce, foreground: foreground, expired: expired)
         let bars = SkeletonLayerShape(spec: spec, layer: .bars)
         ZStack {
             bars.fill(barColor)
-            if animating {
+            if running {
                 LinearGradient(colors: [.clear, shimmerColor, .clear], startPoint: UnitPoint(x: phase - 0.3, y: 0.5), endPoint: UnitPoint(x: phase + 0.3, y: 0.5))
                     .mask(bars.fill(Color.black))
             }
         }
-        .onAppear { run(animating) }
-        .onChange(of: animating) { _, a in run(a) }
-        .task(id: foreground) {
-            expired = false
-            guard foreground else { return }
-            try? await Task.sleep(for: .seconds(Self.runSeconds))
-            if !Task.isCancelled { expired = true }
-        }
+        .shimmerGate($running)
+        .onAppear { run(running) }
+        .onChange(of: running) { _, r in run(r) }
     }
 
-    private func run(_ animating: Bool) {
+    private func run(_ run: Bool) {
         var t = Transaction(animation: nil); t.disablesAnimations = true
         withTransaction(t) { phase = -0.6 } // 先无动画复位到起点，再（仅在应当流光时）启动一次循环
-        guard animating else { return }
-        withAnimation(PalmhelmMotion.shimmer) { phase = 1.6 } // motion-ok: SkeletonShimmerBars 在非前台 / 减弱动态 / 10 秒后停止
+        guard run else { return }
+        withAnimation(PalmhelmMotion.shimmer) { phase = 1.6 } // motion-ok: shimmerGate：非前台 / 减弱动态 / 10 秒后停止
     }
 }
 #endif

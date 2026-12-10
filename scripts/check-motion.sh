@@ -5,7 +5,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-PATTERN='repeatForever|TimelineView\(\.animation|phaseAnimator|keyframeAnimator|CADisplayLink|\.periodic\(from:.*by: *0?\.[0-9]'
+PATTERN='repeatForever|PalmhelmMotion\.shimmer|TimelineView\(\.animation|phaseAnimator|keyframeAnimator|CADisplayLink|\.periodic\(from:.*by: *0?\.[0-9]'
 export PATTERN
 
 out=$(git ls-files '*.swift' | grep -vE '(^|/)(Tests?|[A-Za-z]*Tests)/' | while IFS= read -r f; do
