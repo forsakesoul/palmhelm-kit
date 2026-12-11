@@ -7,8 +7,6 @@ public enum PalmhelmMotion {
     public static let controlPoints: (x1: Double, y1: Double, x2: Double, y2: Double) = (0.2, 0.9, 0.3, 1.0)
     public static let expandDuration = 0.28
     public static let collapseDuration = 0.2
-    /// 切换目标/会话时骨架停留的毫秒数：够眼睛察觉“换了”，又不至于拖慢。
-    public static let switchSkeletonMs = 220
     public static let ease = Animation.timingCurve(controlPoints.x1, controlPoints.y1, controlPoints.x2, controlPoints.y2, duration: expandDuration)
     public static let quick = Animation.timingCurve(controlPoints.x1, controlPoints.y1, controlPoints.x2, controlPoints.y2, duration: collapseDuration)
     public static let shimmer = Animation.linear(duration: 1.1).repeatForever(autoreverses: false) // motion-ok: SkeletonShimmerBars 在非前台 / 减弱动态 / 10 秒后停止
@@ -31,40 +29,7 @@ public struct PalmhelmRevealModifier: ViewModifier {
     public func body(content: Content) -> some View { content.transition(reduce ? .opacity : PalmhelmMotion.reveal) }
 }
 
-/// 切换目标/会话时先给一小段骨架再换成内容：数据虽在本地，但没有过渡会显得“硬切”。减少动态效果时直接切换。
-public struct SkeletonSwitchModifier<Key: Equatable, Placeholder: View>: ViewModifier {
-    @Environment(\.accessibilityReduceMotion) private var reduce
-    let key: Key
-    let placeholder: () -> Placeholder
-    @State private var showing = false
-    @State private var gen = 0
-
-    public func body(content: Content) -> some View {
-        // placeholder 挂在内容的 overlay 上：只显示、不参与布局，不会反向撑大 List / 内容；铺满骨架因此拿到有限提议尺寸。
-        content.opacity(showing ? 0 : 1)
-            .overlay(alignment: .topLeading) { if showing { placeholder().transition(.opacity).allowsHitTesting(false) } }
-        .onAppear { trigger() }
-        .onChange(of: key) { _, _ in trigger() }
-        .onChange(of: reduce) { _, r in if r { gen += 1; showing = false } } // 等待期间开启减少动态效果：立即退出，不淡入
-    }
-
-    private func trigger() {
-        guard !reduce else { showing = false; return }
-        showing = true
-        gen += 1
-        let g = gen
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(PalmhelmMotion.switchSkeletonMs))
-            if g == gen { withAnimation(reduce ? nil : PalmhelmMotion.quick) { showing = false } }
-        }
-    }
-}
-
 public extension View {
-    /// 切换 key 时短暂显示骨架（约 0.22s），再淡入内容。
-    func skeletonSwitch<Key: Equatable, P: View>(key: Key, @ViewBuilder placeholder: @escaping () -> P) -> some View {
-        modifier(SkeletonSwitchModifier(key: key, placeholder: placeholder))
-    }
     /// 按统一曲线动画；减少动态效果时不动画。
     func palmhelmAnimation<V: Equatable>(_ value: V, quick: Bool = false) -> some View { modifier(PalmhelmAnimationModifier(value: value, quick: quick)) }
     /// 展开/插入内容的进出过渡；减少动态效果时只淡入。
