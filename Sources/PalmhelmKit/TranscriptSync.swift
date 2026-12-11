@@ -85,6 +85,10 @@ public struct TranscriptActivation: Sendable, Equatable {
     public func accepts(_ token: Token) -> Bool { current == token }
 }
 
+/// 到 Bridge 的链路三态（两端的连接状态映射到它；Kit 不关心细节原因）。
+/// connecting = 冷启动 / 重连中、尚未得到首个应答：有内容时按「正在更新」，不是「无法更新」。
+public enum TranscriptLink: Sendable, Equatable { case connecting, connected, disconnected }
+
 /// 线程里“骨架是否盖住内容”的显示规则（iOS / Mac 共用）。纯函数：只收事实，不持有状态、不发网，也不授权任何读取。
 /// 视觉上可保留“最近确认过的线程”的内容（失焦 / 重新聚焦后新激活尚未确认）与能否发网/采纳是两件事；后者仍只由 TranscriptReadGate 决定。
 public enum TranscriptPresentation {
@@ -94,15 +98,15 @@ public enum TranscriptPresentation {
         return confirmed == current
     }
 
-    /// 已连接、尚未 settled 且没有 .ok 内容缓存时显示骨架；断线一律不显示（保留原断线说明）。
+    /// 已连接或连接中、尚未 settled 且没有 .ok 内容缓存时显示骨架；断线一律不显示（保留原断线说明）。
     /// 有 .ok 缓存（含 A→B→A 切回 A）先显示上次内容再后台刷新：迟到应答由 TranscriptReadGate.accepts 拦截，与显示规则无关；
     /// 被淘汰的线程 status 回到 .loading，不会以空的 .ok 露出。
     /// 它只看 status，看不到 hasContent / stale / 首读截止：视图以 `contentState(...)` 为准，这里只保留给旧调用点（`contentState == .skeleton` 时它一定为真）。
-    public static func showsSkeleton(targetId: String, connected: Bool, current: TranscriptActivation.Token?, confirmed: TranscriptActivation.Token?, status: TranscriptThread.Status?) -> Bool {
-        connected && !isSettled(targetId: targetId, current: current, confirmed: confirmed) && status != .ok
+    public static func showsSkeleton(targetId: String, link: TranscriptLink, current: TranscriptActivation.Token?, confirmed: TranscriptActivation.Token?, status: TranscriptThread.Status?) -> Bool {
+        link != .disconnected && !isSettled(targetId: targetId, current: current, confirmed: confirmed) && status != .ok
     }
 
-    /// 线程内容区该显示什么（两端共用的状态全覆盖）。
+    /// 线程内容区该显示什么（两端共用的状态全覆盖）。link：connecting 且有内容 → updating；connecting 且无内容 → 骨架（首读截止后仍 noContentRetry）；disconnected 行为不变。
     public enum ContentState: Sendable, Equatable {
         /// 已连接、没有缓存、首个应答还没到：骨架。
         case skeleton
@@ -119,13 +123,14 @@ public enum TranscriptPresentation {
     }
 
     /// settled：`isSettled` 的结果。hasContent：线程已有可显示的条目。stale：已有内容但最近一次读取失败（TranscriptThread.stale）。firstReadExpired：本次激活的首读截止已到（一次性任务写入，不是时钟）。
-    public static func contentState(connected: Bool, settled: Bool, status: TranscriptThread.Status?, hasContent: Bool, stale: Bool, firstReadExpired: Bool) -> ContentState {
+    public static func contentState(link: TranscriptLink, settled: Bool, status: TranscriptThread.Status?, hasContent: Bool, stale: Bool, firstReadExpired: Bool) -> ContentState {
         let failed: Bool
         switch status {
         case .failed, .unavailable: failed = true
         default: failed = stale // 有内容的临时失败：status 仍是 .ok，由 stale 表达
         }
-        guard connected else { return hasContent ? .staleCached : .disconnected }
+        guard link != .disconnected else { return hasContent ? .staleCached : .disconnected }
+        if link == .connecting && hasContent { return .updating } // 冷启动 / 重连中：有内容（含磁盘恢复）一律「正在更新」，不是「无法更新」
         if hasContent { return failed ? .staleCached : (settled ? .content : .updating) }
         if status == .ok { return settled ? .content : .updating } // 空会话的 .ok 缓存：不盖骨架，与 showsSkeleton 一致
         if firstReadExpired || (settled && failed) { return .noContentRetry }
