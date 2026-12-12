@@ -170,6 +170,7 @@ public enum LastSeenRestore {
     public enum FirstState: Sendable, Equatable { case keep, dropAndWipe }
 
     /// 首个 state 到达：恢复的列表记录的身份与实际不符 → 丢弃显示并清盘；相符 → 继续显示到实时快照发布。
+    /// 调用前须已确认有恢复的列表：`String?` 区分不了“没有列表”和“列表里没有 id”，没有列表时不应调用。
     public static func onFirstState(listBridgeId: String?, live: String?) -> FirstState {
         listBridgeId == live ? .keep : .dropAndWipe
     }
@@ -177,18 +178,12 @@ public enum LastSeenRestore {
 
 /// 行淡入（两端共用，不带角色：各端自己的显现规则在调用点叠加）。只有追加在“当前列表最后一个已知行”之后的真正新行淡入。
 public enum LastSeenFade {
-    /// `baseline == nil`：还没有确认过，所有行都算已知；空集合：确认过但没有任何行。返回最后一个已知行的下标（按完整 items 的顺序）。
-    public static func lastKnownIndex(ids: [String], baseline: Set<String>?) -> Int? {
-        guard let baseline else { return ids.indices.last }
-        return ids.lastIndex(where: baseline.contains)
-    }
-
-    public static func isKnown(_ id: String, baseline: Set<String>?) -> Bool { baseline.map { $0.contains(id) } ?? true }
-
-    /// 没有已知行（首次内容、快照整体换了 id、空基线）时不淡入：此时无法把前插的历史行与新尾部区分开，宁可少一次动画。
-    public static func fades(settled: Bool, known: Bool, index: Int, lastKnownIndex: Int?) -> Bool {
-        guard let lastKnownIndex else { return false }
-        return settled && !known && index > lastKnownIndex
+    /// 整列一次算出要淡入的行 id：`ids` 必须是完整 items 的顺序（不是可见窗口的子集），调用方只按 id 查询，不自己算下标。
+    /// `baseline == nil`：还没有确认过，所有行都算已知；空集合：确认过但没有任何行。
+    /// 没有已知行（首次内容、快照整体换了 id、空基线）或未 settle 时不淡入：此时无法把前插的历史行与新尾部区分开，宁可少一次动画。
+    public static func fadingIds(ids: [String], baseline: Set<String>?, settled: Bool) -> Set<String> {
+        guard settled, let baseline, let last = ids.lastIndex(where: baseline.contains) else { return [] }
+        return Set(ids[(last + 1)...].filter { !baseline.contains($0) })
     }
 }
 

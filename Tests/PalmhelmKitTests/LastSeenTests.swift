@@ -118,6 +118,16 @@ import Testing
         var located = TranscriptThread()
         _ = located.applyLocated(TranscriptPage(status: "ok", sessionEpoch: "e", revision: "r", items: [TranscriptItem(id: "i", role: "user", text: "x")], nextBefore: nil, hasMore: false, partial: false), itemId: "i")
         #expect(LastSeenTranscript.page(from: located, limit: 3) == nil, "定位到中段")
+        // 内存裁剪过：窗口在中段、较新的行被裁掉（hasNewer），当前内容不是最新页。
+        var trimmed = thread(items: (0..<100).map { TranscriptItem(id: "i\($0)", role: "user", text: "x") })
+        trimmed.showOlderRows()
+        _ = trimmed.trimNewest()
+        #expect(trimmed.hasNewer && trimmed.pinnedHit == nil && !trimmed.items.isEmpty)
+        #expect(LastSeenTranscript.page(from: trimmed, limit: 3) == nil, "有更新的页")
+        // 有内容但不是可读状态。
+        var notOk = thread(items: [TranscriptItem(id: "i", role: "user", text: "x")])
+        notOk.status = .loading
+        #expect(LastSeenTranscript.page(from: notOk, limit: 3) == nil, "status 不是 .ok")
     }
 
     // MARK: K2 恢复判定
@@ -150,29 +160,36 @@ import Testing
 
     // MARK: K3 淡入（表驱动）
 
-    /// 渲染一列：ids 是完整 items 的顺序；返回每行是否淡入。
+    /// ids 是完整 items 的顺序；返回每行是否淡入（按 fadingIds 的结果逐行查询）。
     private func fades(_ ids: [String], baseline: Set<String>?, settled: Bool = true) -> [Bool] {
-        let last = LastSeenFade.lastKnownIndex(ids: ids, baseline: baseline)
-        return ids.enumerated().map { LastSeenFade.fades(settled: settled, known: LastSeenFade.isKnown($1, baseline: baseline), index: $0, lastKnownIndex: last) }
+        let set = LastSeenFade.fadingIds(ids: ids, baseline: baseline, settled: settled)
+        return ids.map(set.contains)
     }
 
     @Test func fadeTable() {
         struct Row { let ids: [String]; let baseline: Set<String>?; let settled: Bool; let want: [Bool]; let note: String }
         let rows: [Row] = [
             Row(ids: ["a", "b"], baseline: ["a", "b"], settled: true, want: [false, false], note: "首个应答带来的行不淡入"),
-            Row(ids: ["a", "b", "c"], baseline: ["a", "b"], settled: true, want: [false, false, true], note: "settle 后追加的行淡入"),
+            Row(ids: ["a", "b", "c"], baseline: ["a", "b"], settled: true, want: [false, false, true], note: "settle 后追加的行淡入（Kit 不带角色，助手行同样）"),
             Row(ids: ["a", "b", "c"], baseline: ["a", "b"], settled: false, want: [false, false, false], note: "未 settle 不淡入（失败后重试不淡入）"),
             Row(ids: ["a", "b"], baseline: [], settled: true, want: [false, false], note: "空基线：没有已知行，不整列淡入（#199）"),
             Row(ids: ["a", "b"], baseline: nil, settled: true, want: [false, false], note: "没有基线：全部算已知"),
             Row(ids: ["x", "a", "b"], baseline: ["a", "b"], settled: true, want: [false, false, false], note: "上翻更早页排在已知行之前，不淡入"),
             Row(ids: ["a", "c"], baseline: ["a", "b"], settled: true, want: [false, true], note: "末行被删除：退到前一个已知行，之后的新行淡入"),
             Row(ids: ["n1", "n2"], baseline: ["a", "b"], settled: true, want: [false, false], note: "整体换了 id：没有已知行，不淡入"),
-            Row(ids: ["a", "b", "c"], baseline: ["a", "b"], settled: true, want: [false, false, true], note: "助手行与其他行结果相同（Kit 不带角色）"),
+            Row(ids: [], baseline: ["a"], settled: true, want: [], note: "空列"),
         ]
         for r in rows { #expect(fades(r.ids, baseline: r.baseline, settled: r.settled) == r.want, "\(r.note)") }
-        #expect(LastSeenFade.lastKnownIndex(ids: ["a", "b"], baseline: []) == nil)
-        #expect(LastSeenFade.lastKnownIndex(ids: ["a", "b"], baseline: nil) == 1)
-        #expect(LastSeenFade.lastKnownIndex(ids: [], baseline: ["a"]) == nil)
+    }
+
+    /// 窗口不从第 0 行开始：只渲染可见子集，新行仍按完整顺序判定为淡入（旧实现按可见偏移算下标会漏）。
+    @Test func fadeIsDecidedOnTheFullOrderNotTheVisibleWindow() {
+        let all = (0..<100).map { "r\($0)" } + ["new"]
+        let baseline = Set(all.dropLast())
+        let ids = LastSeenFade.fadingIds(ids: all, baseline: baseline, settled: true)
+        #expect(ids == ["new"])
+        let visible = all[60...]
+        #expect(visible.filter(ids.contains) == ["new"])
     }
 
     @Test func firstMessageOfAnEmptyConversationDoesNotFade() {
