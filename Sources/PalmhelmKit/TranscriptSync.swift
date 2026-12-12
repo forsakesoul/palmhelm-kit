@@ -87,7 +87,14 @@ public struct TranscriptActivation: Sendable, Equatable {
 
 /// 到 Bridge 的链路三态（两端的连接状态映射到它；Kit 不关心细节原因）。
 /// connecting = 冷启动 / 重连中、尚未得到首个应答：有内容时按「正在更新」，不是「无法更新」。
-public enum TranscriptLink: Sendable, Equatable { case connecting, connected, disconnected }
+public enum TranscriptLink: Sendable, Equatable {
+    case connecting, connected, disconnected
+
+    /// 两端的“尚未配对 / 未连接”初值：冷启动首帧 link 还是初值，但已配对或有落盘缓存说明连接马上开始，按连接中；其余分支的映射留在各端。
+    public static func notPairedInitial(hasState: Bool, paired: Bool, hasRestored: Bool) -> TranscriptLink {
+        !hasState && (paired || hasRestored) ? .connecting : .disconnected
+    }
+}
 
 /// 线程里“骨架是否盖住内容”的显示规则（iOS / Mac 共用）。纯函数：只收事实，不持有状态、不发网，也不授权任何读取。
 /// 视觉上可保留“最近确认过的线程”的内容（失焦 / 重新聚焦后新激活尚未确认）与能否发网/采纳是两件事；后者仍只由 TranscriptReadGate 决定。
@@ -96,6 +103,12 @@ public enum TranscriptPresentation {
     public static func isSettled(targetId: String, current: TranscriptActivation.Token?, confirmed: TranscriptActivation.Token?) -> Bool {
         guard let current, current.targetId == targetId else { return false }
         return confirmed == current
+    }
+
+    /// 失焦 / 非活跃时（无激活）最近一次确认的线程按已同步显示，否则同 isSettled。`confirmed` 只在确认时被替换、不随停用清空，所以它的 targetId 就是最近一次确认的线程。
+    /// 供 contentState 的 settled 参数使用；淡入、reveal 等仍用 isSettled。
+    public static func isSettledForDisplay(targetId: String, current: TranscriptActivation.Token?, confirmed: TranscriptActivation.Token?) -> Bool {
+        isSettled(targetId: targetId, current: current, confirmed: confirmed) || (current == nil && confirmed?.targetId == targetId)
     }
 
     /// 已连接或连接中、尚未 settled 且没有 .ok 内容缓存时显示骨架；断线一律不显示（保留原断线说明）。
