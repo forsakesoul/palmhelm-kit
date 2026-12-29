@@ -16217,6 +16217,23 @@
         }
       }
     },
+    "bridge.msg.inbox.rejected.rex_unsupported": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This session runs in Rex and does not support this action yet. Please send from the app."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该会话在 Rex 中运行，暂不支持此操作，请在 App 中发送。"
+          }
+        }
+      }
+    },
     "这个会话在普通终端里运行，只能查看和审批。用 palmhelm run 启动的会话可以从这里发送。": {
       "extractionState": "manual",
       "localizations": {
@@ -16248,6 +16265,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "palmhelm run"
+          }
+        }
+      },
+      "shouldGenerateSymbols": false
+    },
+    "Rex": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rex"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rex"
           }
         }
       },

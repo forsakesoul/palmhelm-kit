@@ -6,6 +6,7 @@ extension BridgeDisplayMessage {
         "inbox.rejected.config_unavailable": "",
         "inbox.rejected.member_queue_full": "",
         "inbox.rejected.ph_unsupported": "",
+        "inbox.rejected.rex_unsupported": "",
         "inbox.rejected.target_changed": "name?:t",
         "inbox.rejected.target_read_only": "",
         "inbox.rejected.target_removed": "",
