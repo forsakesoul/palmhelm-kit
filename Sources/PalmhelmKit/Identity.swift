@@ -61,6 +61,7 @@ public enum ThreadIdentity {
         switch t.runtime {
         case "palmhelm-run": KitL10n.string("palmhelm run")
         case "plain": KitL10n.string("普通终端")
+        case "rex": KitL10n.string("Rex")
         default: nil
         }
     }

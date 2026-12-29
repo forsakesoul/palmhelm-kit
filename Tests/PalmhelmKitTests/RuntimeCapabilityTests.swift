@@ -12,6 +12,7 @@ import Testing
     private static let herdr = #"{"projectName":"h","id":"h","status":"idle","capabilities":{"steer":false,"nativeSteer":false,"queueDeadline":true}}"#
     private static let ph = #"{"projectName":"ph","id":"ph","status":"idle","runtime":"palmhelm-run","capabilities":{"steer":false,"nativeSteer":true,"nativeSendNow":true,"queueDeadline":true}}"#
     private static let plain = #"{"projectName":"p","id":"p","status":"idle","runtime":"plain","capabilities":{"steer":false,"nativeSteer":false,"queueDeadline":true,"send":false}}"#
+    private static let rex = #"{"projectName":"r","id":"r","status":"idle","runtime":"rex","capabilities":{"steer":false,"nativeSteer":false,"queueDeadline":true}}"#
     private static let legacy = #"{"projectName":"old","id":"old","status":"idle"}"#
 
     @Test func decodesFourFrameShapes() throws {
@@ -27,6 +28,7 @@ import Testing
             (Self.herdr, true, false, nil),
             (Self.ph, false, false, "palmhelm run"),
             (Self.plain, false, true, "普通终端"),
+            (Self.rex, false, false, "Rex"),
             (Self.legacy, true, false, nil),
         ]
         for (json, herdr, readOnly, label) in rows {
@@ -89,5 +91,7 @@ import Testing
         let en = KitL10n.$locale.withValue(Locale(identifier: "en")) { (SendGuard.plainTargetNote, ThreadIdentity.runtimeLabel(try! decode(Self.plain)), ThreadIdentity.runtimeLabel(try! decode(Self.ph))) }
         #expect(en.0 == "This session runs in a plain terminal, so you can only view it and handle approvals. Start it with palmhelm run to send messages from here.")
         #expect(en.1 == "Plain terminal" && en.2 == "palmhelm run")
+        let rexEn = KitL10n.$locale.withValue(Locale(identifier: "en")) { ThreadIdentity.runtimeLabel(try! decode(Self.rex)) }
+        #expect(rexEn == "Rex")
     }
 }

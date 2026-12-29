@@ -2061,7 +2061,15 @@
   }
  },
  {
-  "name": "inbox.switched#i/000",
+  "name": "inbox.rejected.rex_unsupported#i/000",
+  "uuid": "ack:fx",
+  "text": "rejected:rex_unsupported\n该会话在 Rex 中运行，暂不支持此操作，请在 App 中发送。",
+  "displayMessage": {
+   "key": "inbox.rejected.rex_unsupported"
+  }
+ },
+ {
+  "name": "inbox.switched#j/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3",
   "displayMessage": {
@@ -2073,7 +2081,7 @@
   }
  },
  {
-  "name": "inbox.switched#i/010",
+  "name": "inbox.switched#j/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000",
   "displayMessage": {
@@ -2085,7 +2093,7 @@
   }
  },
  {
-  "name": "inbox.switched#j/000",
+  "name": "inbox.switched#k/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3（已切换到 alpha）",
   "displayMessage": {
@@ -2098,7 +2106,7 @@
   }
  },
  {
-  "name": "inbox.switched#j/010",
+  "name": "inbox.switched#k/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000（已切换到 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa）",
   "displayMessage": {
@@ -2111,7 +2119,7 @@
   }
  },
  {
-  "name": "inbox.switched#k/000",
+  "name": "inbox.switched#l/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3（已切换到 alpha；旧消息已暂停未重发 3 条）",
   "displayMessage": {
@@ -2125,7 +2133,7 @@
   }
  },
  {
-  "name": "inbox.switched#k/010",
+  "name": "inbox.switched#l/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000（已切换到 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa；旧消息已暂停未重发 1000000 条）",
   "displayMessage": {
@@ -2139,7 +2147,7 @@
   }
  },
  {
-  "name": "inbox.switched#l/000",
+  "name": "inbox.switched#m/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3（已重新核验目标身份）",
   "displayMessage": {
@@ -2152,7 +2160,7 @@
   }
  },
  {
-  "name": "inbox.switched#l/010",
+  "name": "inbox.switched#m/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000（已重新核验目标身份）",
   "displayMessage": {
@@ -2165,7 +2173,7 @@
   }
  },
  {
-  "name": "inbox.switched#m/000",
+  "name": "inbox.switched#n/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3（已重新核验目标身份）（已切换到 alpha）",
   "displayMessage": {
@@ -2179,7 +2187,7 @@
   }
  },
  {
-  "name": "inbox.switched#m/010",
+  "name": "inbox.switched#n/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000（已重新核验目标身份）（已切换到 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa）",
   "displayMessage": {
@@ -2193,7 +2201,7 @@
   }
  },
  {
-  "name": "inbox.switched#n/000",
+  "name": "inbox.switched#o/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3（已重新核验目标身份）（已切换到 alpha；旧消息已暂停未重发 3 条）",
   "displayMessage": {
@@ -2208,7 +2216,7 @@
   }
  },
  {
-  "name": "inbox.switched#n/010",
+  "name": "inbox.switched#o/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000（已重新核验目标身份）（已切换到 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa；旧消息已暂停未重发 1000000 条）",
   "displayMessage": {
@@ -2223,7 +2231,7 @@
   }
  },
  {
-  "name": "inbox.switched#o/000",
+  "name": "inbox.switched#p/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3（已重新核验目标身份；旧的未发送消息已暂停，未重发）",
   "displayMessage": {
@@ -2237,7 +2245,7 @@
   }
  },
  {
-  "name": "inbox.switched#o/010",
+  "name": "inbox.switched#p/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000（已重新核验目标身份；旧的未发送消息已暂停，未重发）",
   "displayMessage": {
@@ -2251,7 +2259,7 @@
   }
  },
  {
-  "name": "inbox.switched#p/000",
+  "name": "inbox.switched#q/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3（已重新核验目标身份；旧的未发送消息已暂停，未重发）（已切换到 alpha）",
   "displayMessage": {
@@ -2266,7 +2274,7 @@
   }
  },
  {
-  "name": "inbox.switched#p/010",
+  "name": "inbox.switched#q/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000（已重新核验目标身份；旧的未发送消息已暂停，未重发）（已切换到 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa）",
   "displayMessage": {
@@ -2281,7 +2289,7 @@
   }
  },
  {
-  "name": "inbox.switched#q/000",
+  "name": "inbox.switched#r/000",
   "uuid": "ack:fx",
   "text": "switched:alpha@3（已重新核验目标身份；旧的未发送消息已暂停，未重发）（已切换到 alpha；旧消息已暂停未重发 3 条）",
   "displayMessage": {
@@ -2297,7 +2305,7 @@
   }
  },
  {
-  "name": "inbox.switched#q/010",
+  "name": "inbox.switched#r/010",
   "uuid": "ack:fx",
   "text": "switched:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@1000000（已重新核验目标身份；旧的未发送消息已暂停，未重发）（已切换到 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa；旧消息已暂停未重发 1000000 条）",
   "displayMessage": {

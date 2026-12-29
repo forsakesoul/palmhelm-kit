@@ -68,7 +68,7 @@ public struct TargetSummary: Codable, Sendable, Equatable, Identifiable {
     public var customTitle: String?
     /// #225：空闲 agent 仍在跑的 shell 后台命令数。Bridge 只在大于 0 时给；缺失 = 未知或没有，界面不能据此显示“无后台命令”。
     public var backgroundCommands: Int?
-    /// 会话运行时（2b-2 起 Bridge 对非 Herdr 目标给出）："palmhelm-run" 或 "plain"；Herdr 目标与旧 Bridge 没有该字段。未知值原样保留。
+    /// 会话运行时（2b-2 起 Bridge 对非 Herdr 目标给出）："palmhelm-run"、"plain" 或 "rex"；Herdr 目标与旧 Bridge 没有该字段。未知值原样保留。
     public var runtime: String?
     /// Herdr 里的目标：没有 runtime。依赖 Herdr 的操作（切换、在 Mac 上显示、改名）只对它们可用。
     public var isHerdrTarget: Bool { runtime == nil }
